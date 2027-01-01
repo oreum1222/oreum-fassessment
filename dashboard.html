@@ -448,6 +448,9 @@ body::before{
     <button class="tab-btn" onclick="location.href='suneung-view.html'">
       수능반 정밀 진단
     </button>
+    <button class="tab-btn" data-tab="parent" onclick="switchTab('parent')">
+      학부모 관찰 진단 <span class="tab-count" id="tab-count-parent">0</span>
+    </button>
     <button class="tab-btn active" data-tab="general" onclick="switchTab('general')">
       학생 종합 <span class="tab-count" id="tab-count-general">0</span>
     </button>
@@ -736,6 +739,26 @@ body::before{
   </div><!-- /tab-oreum -->
 
   <!-- ════════ 거울 진단 탭 ════════ -->
+  <div id="tab-parent" class="tab-pane">
+  <style>
+  @media(max-width:860px){.tab-nav{overflow-x:auto}.tab-btn{white-space:nowrap;flex:none}}
+  .po-list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .po-item{border-bottom:1px solid var(--line)}.po-item:last-child{border-bottom:0}
+  .po-item summary{display:grid;grid-template-columns:150px 1fr auto;gap:6px 16px;align-items:center;padding:15px 18px;cursor:pointer;list-style:none}
+  .po-item summary::-webkit-details-marker{display:none}
+  .po-item summary:hover,.po-item[open] summary{background:var(--bg-paper)}
+  .po-when{color:var(--ink-muted);font-size:13px}.po-who b{color:var(--ink);font-size:15.5px;margin-right:10px}.po-who span{color:var(--ink-muted);font-size:13px}
+  .po-open{color:#5eead4;font-size:13px;font-weight:600}.po-open::after{content:'답 보기'}.po-item[open] .po-open::after{content:'접기'}
+  .po-body{padding:6px 18px 18px}.po-none{padding:28px;text-align:center;color:var(--ink-muted);font-size:14px}
+  @media(max-width:700px){.po-item summary{grid-template-columns:1fr auto}.po-when{grid-column:1/-1}}
+  </style>
+    <div class="table-controls" style="margin-bottom:14px">
+      <input type="search" id="parent-search" placeholder="자녀 이름이나 학교 검색" oninput="renderParentTab()">
+      <span id="parent-count" style="color:var(--ink-muted);font-size:13px;margin-left:12px"></span>
+    </div>
+    <div id="parent-list"><div class="po-none">불러오는 중…</div></div>
+  </div>
+
   <div id="tab-mirror" class="tab-pane">
 
     <!-- 거울 통계 카드 -->
@@ -964,6 +987,21 @@ function renderAll() {
 
 // ═══════════ 최신 응답 (전 진단 통합 · 최상단) ═══════════
 let recentRows = [];
+let parentRows = [];
+function renderParentTab(){
+  const box=document.getElementById('parent-list'); if(!box) return;
+  const x=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const when=v=>{ const d=new Date(v); if(isNaN(d)) return x(v); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const q=(document.getElementById('parent-search')?.value||'').trim();
+  const rows=parentRows.filter(r=>!q||String(r['이름']||'').includes(q)||String(r['학교']||'').includes(q));
+  document.getElementById('parent-count').textContent='총 '+rows.length+'건';
+  if(!rows.length){ box.innerHTML=`<div class="po-none">${q?'찾는 이름이나 학교가 없습니다.':'아직 들어온 답이 없습니다.'}</div>`; return; }
+  box.innerHTML='<div class="po-list">'+rows.map(r=>{
+    let j={}; try{ j=JSON.parse(r['응답_JSON']||'{}')||{}; }catch(_e){}
+    const items=Object.keys(PARENT_Q).map(id=>{ const v=j[id], Q=PARENT_Q[id]; const a=v==null?'답하지 않음':v==='unknown'?'잘 모르겠습니다':(Q.o[v-1]||v); return `<div class="sp-pa"><div class="sp-pa-q">${x(Q.q)}</div><div class="sp-pa-a">${x(a)}</div></div>`; }).join('');
+    return `<details class="po-item"><summary><div class="po-when">${when(r['제출시각'])}</div><div class="po-who"><b>${x(r['이름'])}</b><span>${x([r['학교'],r['학년']].filter(Boolean).join(' '))}</span></div><div class="po-open"></div></summary><div class="po-body">${items}</div></details>`;
+  }).join('')+'</div>';
+}
 const V2_VER_KO = { brief:'비재원생', standard:'재원생 첫', precision:'재원생 심층', summer:'여름 점검' };
 async function loadRecentPanel(){
   const key = localStorage.getItem(STORAGE_KEY);
@@ -971,6 +1009,8 @@ async function loadRecentPanel(){
   const [v2, sp, mi, or] = await Promise.all([get('v2List').then(L=>L.filter(notSuneung)), get('specialList'), get('mirrorList'), get('oreumList')]);
   const setC=(id,n)=>{ const el=document.getElementById(id); if(el) el.textContent=n; };
   setC('tab-count-v2', v2.filter(x=>String(x['버전'])!=='학부모관찰').length); setC('tab-count-special', sp.length); setC('tab-count-mirror', mi.length); setC('tab-count-oreum', or.length);
+  parentRows = v2.filter(x=>String(x['버전'])==='학부모관찰').sort((a,b)=>String(b['제출시각']||'').localeCompare(String(a['제출시각']||'')));
+  setC('tab-count-parent', parentRows.length); renderParentTab();
   const e = v => String(v==null?'':v);
   const d10 = v => e(v).slice(0,10);
   const rows = [];
@@ -994,7 +1034,7 @@ async function loadRecentPanel(){
   // 학생 진단이 아직 없는 학부모 관찰은 별도 대기 행으로 표시
   Object.keys(parentObs).forEach(k=>{ if(parentUsed[k]) return; const s=parentObs[k];
     rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
-      kind:'학부모관찰', col:'#c79bf0', bg:'rgba(170,120,235,.15)', summary:'학부모 관찰 (학생 진단 대기)', warn:'', url:'' });
+      kind:'학부모관찰', col:'#c79bf0', bg:'rgba(170,120,235,.15)', summary:'학부모 관찰 답 도착', warn:'', url:'' });
   });
   sp.forEach(s=>{
     rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
@@ -1613,6 +1653,7 @@ let mirrorChartsRendered = false;
 const TAB_DESC = {
   general: '학생 이름을 누르면 그 학생이 응시한 모든 진단을 종합해 한눈에 보여줍니다.',
   v2: '장면형 문항으로 학습 성향과 필요한 관리 방식을 보는 진단 (비재원생, 재원생, 여름 점검)',
+  parent: '학부모님이 답한 관찰 진단입니다. 새로 들어온 답이 맨 위에 있고, 줄을 누르면 열 문항의 답이 모두 보입니다.',
   special: '특별판 — 한티 MEXX 설명회용 / 오름 관내 학교 추천',
   oreum: '오름 특별판 — [오름] 국어, 군포 관내 6개교 성향별 추천 (설명회 유입). 응답이 최신순으로 쌓입니다.',
   mirror: '학부모와 자녀의 인식 차이를 비교하는 거울 진단'
