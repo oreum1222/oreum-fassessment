@@ -3,6 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <script src="safe.js"></script>
+<script>
+/* 평소에는 2027년 답만 보인다. 시트의 기록은 그대로 있고 ‘지난 기록 보기’를 누르면 모두 나온다. */
+const SHOW_OLD=localStorage.getItem('oreum_show_old')==='1';
+function toggleOld(){ localStorage.setItem('oreum_show_old',SHOW_OLD?'0':'1'); location.reload(); }
+(function(){
+  if(SHOW_OLD) return;
+  const FROM=Date.parse('2027-01-01T00:00:00+09:00');
+  const keep=r=>{ const t=Date.parse(r['제출시각']||r['제출일시']||r['마지막응답시각']||''); return t>=FROM && !/^시험용/.test(String(r['이름']||r['학생이름']||'')); };
+  const count=(L,k)=>{ const o={}; L.forEach(r=>{ const v=r[k]; if(v) o[v]=(o[v]||0)+1; }); return o; };
+  const avg=(L,ks)=>{ const o={}; ks.forEach(k=>{ const n=L.map(r=>r[k]).filter(v=>typeof v==='number'); o[k]=n.length?Math.round(n.reduce((a,b)=>a+b,0)/n.length):null; }); return o; };
+  const obj=t=>{ try{ return JSON.parse(t||'{}')||{}; }catch(e){ return {}; } };
+  /* 저장 쪽이 모든 기록으로 셈한 통계 대신, 보이는 답만으로 다시 셈한다 */
+  const CALC={
+    analysis:['list',L=>{ const sec={}; L.forEach(r=>Object.keys(r).forEach(k=>{ const m=/^([A-H])\./.exec(k); if(m) sec[m[1]]=(sec[m[1]]||0)+(parseFloat(r[k])||0); })); Object.keys(sec).forEach(k=>sec[k]=Math.round(sec[k]/L.length));
+      const risk=L.filter(r=>String(r['주의 신호']||'').trim()), rc={}; risk.forEach(r=>String(r['주의 신호']).split(',').forEach(x=>{ x=x.trim(); if(x) rc[x]=(rc[x]||0)+1; }));
+      return {totalStudents:L.length,quadrantCount:count(L,'4분면 유형'),typeCount:count(L,'16유형 이름'),schoolCount:count(L,'학교'),sectionAvgs:sec,riskCount:risk.length,riskSignalCount:rc}; }],
+    v2Analysis:['v2List',L=>{ L=L.filter(r=>r['버전']!=='학부모관찰'&&!String(r['응답_JSON']||'').includes('"enc":"suneung')); return {totalCount:L.length,personaCounts:count(L,'페르소나'),versionCounts:count(L,'버전'),axisAvg:avg(L,['자료장악','사고적용','조건변별','오답메타인지','시간운영','정서회복'])}; }],
+    specialAnalysis:['specialList',L=>({totalCount:L.length,parentCount:L.filter(r=>r['응답자']==='parent').length,studentCount:L.filter(r=>r['응답자']!=='parent').length,verdictCounts:count(L,'판정'),interestCounts:count(L,'관심학교'),trackCounts:count(L,'진로계열'),axisAvg:avg(L,['자료장악','사고적용','조건변별','위험신호','생활']),highRiskStudents:L.filter(r=>typeof r['위험신호']==='number'&&r['위험신호']>=65)})],
+    mirrorAnalysis:['mirrorList',L=>{ const g=[]; L.forEach(r=>{ if(r['상태']!=='both') return; const a=obj(r['학생응답_JSON']), b=obj(r['학부모응답_JSON']), k=Object.keys(a).filter(x=>typeof a[x]==='number'&&typeof b[x]==='number'); if(k.length) g.push({가족코드:r['가족코드'],평균갭:Math.round(k.reduce((s,x)=>s+Math.abs(a[x]-b[x]),0)/k.length*100)/100,항목수:k.length}); });
+      const n=x=>L.filter(r=>r['상태']===x).length; return {totalFamilies:L.length,bothCount:n('both'),studentOnlyCount:n('student_only'),parentOnlyCount:n('parent_only'),overallAvgGap:g.length?Math.round(g.reduce((s,x)=>s+x['평균갭'],0)/g.length*100)/100:null,gapDetails:g.sort((x,y)=>y['평균갭']-x['평균갭'])}; }]
+  };
+  const send=window.fetch;
+  window.fetch=function(u,opt){
+    const url=String(u&&u.url||u), m=/[?&]action=(\w+)/.exec(url), a=m&&m[1], c=CALC[a];
+    if(!c&&!/^(list|v2List|specialList|mirrorList|oreumList)$/.test(a||'')) return send.apply(this,arguments);
+    return send(c?url.replace('action='+a,'action='+c[0]):u,opt).then(r=>{ const j=r.json.bind(r); r.json=()=>j().then(d=>{ if(!Array.isArray(d)) return d; d=d.filter(keep); return c?c[1](d):d; }); return r; });
+  };
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>가경T 진단 대시보드 — 학생군 분석</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -443,6 +472,12 @@ body::before{
     </div>
     <div id="recent-wrap"><div style="padding:20px;color:var(--ink-muted);font-size:13px">불러오는 중…</div></div>
   </div>
+
+  <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 6px;flex-wrap:wrap">
+    <span id="old-note" style="color:var(--ink-muted);font-size:13px"></span>
+    <button type="button" id="old-btn" onclick="toggleOld()" style="border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:600 13px inherit;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer"></button>
+  </div>
+  <script>document.getElementById('old-note').textContent=SHOW_OLD?'지난 기록까지 모두 보는 중입니다.':'2027년 1월 1일부터 들어온 답만 보입니다.'; document.getElementById('old-btn').textContent=SHOW_OLD?'지난 기록 숨기기':'지난 기록 보기';</script>
 
   <!-- 탭 네비게이션 -->
   <div class="tab-nav">
@@ -2008,7 +2043,9 @@ function renderStudentDirectory(){
   const tot=Object.values(STUDENT_INDEX||{}).filter(t=>t.name).length;
   const cnt=document.getElementById('sp-count'); if(cnt) cnt.textContent=tot;
   const gc=document.getElementById('tab-count-general'); if(gc) gc.textContent=tot;
-  if(SP_VIEW==='class') return renderClassView();
+  if(SP_VIEW==='class'){ const out=renderClassView();
+    if(!SHOW_OLD) wrap.insertAdjacentHTML('afterbegin','<div style="padding:12px 16px;margin-bottom:12px;border-left:2px solid #d4a24c;background:var(--bg-paper);color:var(--ink-soft);font-size:13.5px">지난 기록을 숨긴 상태라, 작년에 답한 학생도 ‘미응답’으로 나옵니다. 미응답 학생에게 문자를 보내기 전에는 위의 ‘지난 기록 보기’를 눌러 확인하세요.</div>');
+    return out; }
   return renderDateView();
 }
 function renderDateView(){
@@ -2559,7 +2596,7 @@ async function loadV2Data() {
     v2List = v2List.filter(notSuneung);
     const ar = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=v2Analysis`);
     v2Ana = await ar.json();
-    document.getElementById('tab-count-v2').textContent = v2List.length;
+    document.getElementById('tab-count-v2').textContent = v2List.filter(r=>r['버전']!=='학부모관찰').length;
     renderV2Dashboard();
     renderV2Table();
     v2Rendered = true;

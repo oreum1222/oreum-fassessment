@@ -48,7 +48,7 @@ async function start(){
  let R; try{R=await(await fetch((await conf()).url+'?key='+encodeURIComponent(key)+'&action=v2List')).json(); if(!Array.isArray(R)) throw 0}catch(e){return msg('불러오지 못했습니다','<p class="sub">대시보드에 다시 로그인한 뒤 열어 주세요.</p>')}
  PO=R.filter(r=>String(r['버전'])==='학부모관찰'); const M={}; let fail=0;
  for(const r of R){let e; try{e=JSON.parse(r['응답_JSON']||'{}')}catch(_){continue} if(e.enc!=='suneung1') continue; try{const x=clean(await open1(JSON.parse(jw),e)); if(!M[x.id]||M[x.id].at<x.at) M[x.id]=x}catch(_){fail++}}
- L=Object.values(M).sort((a,b)=>b.at.localeCompare(a.at)); list(fail)}
+ L=Object.values(M).filter(x=>localStorage.getItem('oreum_show_old')==='1'||!/^시험용\(/.test(x.info.name)).sort((a,b)=>b.at.localeCompare(a.at)); list(fail)}
 /* 누구나 답을 보낼 수 있으므로, 숫자 자리에는 숫자만 남긴다 */
 const nu=v=>Number(v)||0, clean=x=>({id:String(x.id),at:new Date(x.at).toISOString(),min:x.min==null?null:nu(x.min),info:x.info,p1:x.p1.map(nu),p2:x.p2.map(p=>({sel:p.sel.map(nu),etc:String(p.etc||'')})),p3:{area:x.p3.area.map(nu),hes:nu(x.p3.hes),chk:x.p3.chk.map(nu)},p4:x.p4.map(nu),p5:{g1:nu(x.p5.g1),g2:nu(x.p5.g2),week:x.p5.week.map(nu),like:x.p5.like||{},t1:String(x.p5.t1||''),t2:String(x.p5.t2||'')}});
 const dt=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
