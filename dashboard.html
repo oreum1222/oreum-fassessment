@@ -1,0 +1,3309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가경T 진단 대시보드 — 학생군 분석</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0c1513">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0c1513;
+  --bg-paper:#152020;
+  --bg-deep:#1a2624;
+  --bg-elevated:#182220;
+  --ink:#e9f1ee;
+  --ink-soft:#c4cfca;
+  --ink-muted:#8a938f;
+  --ink-faint:#5c6763;
+  --line:#26332f;
+  --line-soft:#1e2926;
+  --line-strong:#334039;
+  --gold:#2DD4BF;
+  --gold-deep:#14b8a6;
+  --gold-soft:#6EE7D6;
+  --olive:#7fb0a4;
+  --crimson:#e57373;
+  --serif:'Nanum Myeongjo', serif;
+  --sans:'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*{box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.7;
+  font-weight:460;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(45,212,191,0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 90%, rgba(45,212,191,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(127,176,164,0.03) 0%, transparent 60%);
+}
+.container{max-width:1280px;margin:0 auto;padding:32px 24px;position:relative;z-index:1}
+
+/* 헤더 */
+.dash-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:32px;
+  flex-wrap:wrap;gap:16px;
+}
+.dash-title{font-family:var(--serif);font-weight:800;font-size:26px;letter-spacing:-.01em;color:var(--ink);text-shadow:0 2px 24px rgba(45,212,191,0.15)}
+.dash-subtitle{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:4px}
+.dash-meta{font-size:13px;color:var(--ink-muted)}
+.dash-meta a{color:var(--olive);text-decoration:none;border-bottom:1px solid var(--line)}
+
+/* 인증 영역 */
+.auth-box{
+  background:linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--line);
+  padding:36px 40px;
+  max-width:520px;margin:60px auto;
+  text-align:center;
+  position:relative;
+  box-shadow:0 8px 32px -8px rgba(0,0,0,0.5);
+}
+.auth-box::before{
+  content:'';position:absolute;top:-1px;left:-1px;right:-1px;height:3px;
+  background:linear-gradient(90deg, var(--gold) 0%, var(--gold-soft) 50%, var(--gold) 100%);
+  box-shadow:0 0 12px rgba(45,212,191,0.5);
+}
+.auth-box h2{font-family:var(--serif);font-weight:800;font-size:22px;margin-bottom:12px;color:var(--ink)}
+.auth-box p{color:var(--ink-soft);font-size:14px;margin-bottom:24px;line-height:1.85}
+.auth-box label{display:block;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--gold);margin-bottom:6px;text-align:left}
+.auth-box input{
+  width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+  padding:10px 0;font-size:16px;font-family:var(--sans);color:var(--ink);font-weight:500;
+  margin-bottom:18px;
+}
+.auth-box input:focus{outline:none;border-bottom-color:var(--gold)}
+.auth-box .url-input{font-size:13px}
+.btn{
+  font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.04em;
+  padding:14px 32px;cursor:pointer;border:none;
+  background:linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+  color:#1a1a1a;
+  box-shadow:0 4px 16px -4px rgba(45,212,191,0.4);
+  transition:all .2s ease;
+}
+.btn:hover{
+  background:linear-gradient(135deg, var(--gold-soft) 0%, var(--gold) 100%);
+  transform:translateY(-1px);
+  box-shadow:0 6px 24px -4px rgba(45,212,191,0.55);
+}
+.btn-ghost{
+  background:transparent;color:var(--ink-soft);border:1px solid var(--line);
+  box-shadow:none;
+}
+.btn-ghost:hover{
+  background:var(--bg-paper);color:var(--gold);border-color:var(--gold);transform:none;box-shadow:none;
+}
+.btn-sm{padding:8px 16px;font-size:12px}
+
+.error-msg{color:var(--crimson);font-size:13px;margin-top:8px;display:none}
+
+/* 통계 카드 그리드 */
+.stat-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;
+}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{
+  background:linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--line);
+  padding:18px 20px;
+  position:relative;
+  box-shadow:0 2px 12px -4px rgba(0,0,0,0.3);
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;width:30px;height:2px;
+  background:var(--gold);
+  box-shadow:0 0 8px rgba(45,212,191,0.5);
+}
+.stat-card.risk::before{background:var(--crimson);box-shadow:0 0 8px rgba(229,115,115,0.4)}
+.stat-card.success::before{background:var(--olive);box-shadow:0 0 8px rgba(127,176,164,0.4)}
+.stat-label{
+  font-family:var(--serif);font-weight:700;font-size:11px;
+  color:var(--gold);letter-spacing:.04em;margin-bottom:6px;text-transform:none;
+}
+.stat-card.risk .stat-label{color:var(--crimson)}
+.stat-card.success .stat-label{color:var(--olive)}
+.stat-value{font-family:var(--serif);font-weight:800;font-size:30px;line-height:1;color:var(--ink);margin-bottom:4px}
+.stat-sub{font-size:12px;color:var(--ink-muted)}
+
+/* 차트 그리드 */
+.chart-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:32px;
+}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{
+  background:linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--line);
+  padding:24px;
+  box-shadow:0 2px 12px -4px rgba(0,0,0,0.3);
+}
+.chart-card h3{
+  font-family:var(--serif);font-weight:800;font-size:15px;
+  margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:baseline;gap:8px;
+  color:var(--ink);
+}
+.chart-card h3 small{font-family:var(--sans);font-weight:400;font-size:11px;color:var(--ink-muted)}
+.chart-canvas-wrap{position:relative;height:280px}
+
+/* 위험 신호 */
+.risk-grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:10px;
+}
+.risk-item{
+  background:var(--bg-paper);border-left:3px solid var(--crimson);
+  padding:10px 14px;
+}
+.risk-item .name{font-family:var(--serif);font-weight:800;font-size:13px;margin-bottom:2px;color:var(--ink-soft)}
+.risk-item .count{font-family:var(--serif);font-weight:800;font-size:18px;color:var(--gold)}
+
+/* 학생 명단 */
+.student-table-wrap{
+  background:var(--bg-paper);
+  border:1px solid var(--line);
+  padding:0;
+  margin-bottom:32px;
+  overflow:hidden;
+  box-shadow:0 4px 20px -8px rgba(0,0,0,0.4);
+}
+.table-controls{
+  display:flex;gap:10px;padding:14px 20px;
+  background:var(--bg-deep);border-bottom:1px solid var(--line);
+  flex-wrap:wrap;align-items:center;
+}
+.table-controls input,.table-controls select{
+  background:var(--bg);border:1px solid var(--line);
+  padding:6px 12px;font-size:13px;font-family:var(--sans);color:var(--ink);
+  color-scheme:dark;
+}
+.table-controls select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3e%3cpath d='M1 1L6 6L11 1' stroke='%23d4a85a' stroke-width='1.5' stroke-linecap='round'/%3e%3c/svg%3e");
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  cursor:pointer;
+  padding-right:26px;
+}
+.table-controls select option{
+  background:#232323;
+  color:#f0ede4;
+  font-family:var(--sans);
+  padding:10px;
+}
+.table-controls select option:checked,
+.table-controls select option:hover{
+  background:#2a2a2a;
+  color:#2DD4BF;
+}
+.table-controls input{flex:1;min-width:160px}
+.table-controls input:focus,.table-controls select:focus{outline:none;border-color:var(--gold)}
+.table-controls .count-info{margin-left:auto;font-size:13px;color:var(--ink-muted)}
+.table-controls .count-info strong{font-family:var(--serif);color:var(--gold);font-weight:800}
+
+.student-table{width:100%;border-collapse:collapse;font-size:13px}
+.student-table thead{background:#0e0e0e;color:var(--gold)}
+.student-table th{
+  padding:10px 14px;text-align:left;
+  font-family:var(--serif);font-weight:700;font-size:12px;
+  letter-spacing:.02em;cursor:pointer;
+  white-space:nowrap;
+}
+.student-table th:hover{background:#000;color:var(--gold-soft)}
+.student-table th .sort-arrow{font-size:10px;opacity:.5;margin-left:4px}
+.student-table th.sorted .sort-arrow{opacity:1}
+.student-table tbody tr{border-bottom:1px solid var(--line-soft);cursor:pointer;transition:background .15s}
+.student-table tbody tr:hover{background:rgba(45,212,191,0.08)}
+.student-table tbody tr.risk{background:rgba(229,115,115,0.06)}
+.student-table tbody tr.risk:hover{background:rgba(229,115,115,0.12)}
+.student-table td{padding:10px 14px;vertical-align:middle;color:var(--ink-soft)}
+.student-table td.numeric{font-family:var(--serif);font-weight:700;color:var(--gold)}
+.student-table td.name-cell{font-family:var(--serif);font-weight:800;color:var(--ink)}
+.student-table td.risk-cell{color:var(--crimson);font-size:11px;max-width:200px}
+.student-table .pill{
+  display:inline-block;padding:2px 8px;font-size:11px;
+  background:rgba(45,212,191,0.12);color:var(--gold);
+  font-family:var(--serif);font-weight:700;border:1px solid rgba(45,212,191,0.35);
+}
+.empty-state{text-align:center;padding:60px 20px;color:var(--ink-muted)}
+.empty-state h3{font-family:var(--serif);font-weight:700;font-size:18px;margin-bottom:8px;color:var(--ink-soft)}
+
+/* 모달 */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);z-index:100;
+  align-items:flex-start;justify-content:center;
+  padding:40px 20px;overflow-y:auto;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--bg-paper);max-width:720px;width:100%;
+  border:1px solid var(--gold);
+  position:relative;
+  box-shadow:0 16px 64px -16px rgba(0,0,0,0.7), 0 0 0 1px rgba(45,212,191,0.15);
+}
+.modal-head{
+  background:linear-gradient(135deg, #0e0e0e 0%, #1a1a1a 100%);
+  color:var(--gold);
+  padding:20px 28px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--gold);
+}
+.modal-head h3{font-family:var(--serif);font-weight:800;font-size:20px;color:var(--gold)}
+.modal-head .close{
+  background:transparent;border:none;color:var(--gold);
+  font-size:24px;cursor:pointer;padding:0;width:32px;height:32px;line-height:1;
+  transition:color .2s;
+}
+.modal-head .close:hover{color:var(--gold-soft)}
+.modal-body{padding:28px}
+.modal-section{margin-bottom:24px}
+.modal-section h4{
+  font-family:var(--serif);font-weight:800;font-size:14px;margin-bottom:8px;
+  padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--gold);
+}
+.modal-grid{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;font-size:13px}
+.modal-grid dt{font-family:var(--serif);font-weight:700;color:var(--ink-muted)}
+.modal-grid dd{color:var(--ink-soft)}
+.modal-scores{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;
+}
+.modal-scores .row{
+  display:grid;grid-template-columns:1fr auto;gap:10px;
+  font-size:13px;padding:6px 12px;
+  background:var(--bg-elevated);border:1px solid var(--line-soft);
+}
+.modal-scores .row span:first-child{font-family:var(--serif);font-weight:700;color:var(--ink-soft)}
+.modal-scores .row span:last-child{font-family:var(--serif);font-weight:800;color:var(--gold)}
+.modal-written-q{font-family:var(--serif);font-weight:700;font-size:13px;color:var(--olive);margin-bottom:4px}
+.modal-written-a{font-family:var(--serif);font-size:13px;color:var(--ink-soft);line-height:1.85;margin-bottom:14px;padding:8px 12px;background:var(--bg-elevated);border-left:2px solid var(--gold)}
+
+@media(max-width:560px){
+  .container{padding:24px 16px}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat-value{font-size:24px}
+  .student-table{font-size:11px}
+  .student-table th,.student-table td{padding:8px 10px}
+  .modal-grid{grid-template-columns:1fr}
+  .modal-grid dt{margin-top:6px}
+}
+/* 탭 네비게이션 */
+.tab-nav{
+  display:flex; gap:4px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:28px;
+  margin-top:8px;
+}
+.tab-btn{
+  background:transparent; border:none;
+  padding:12px 22px;
+  font-family:inherit;
+  font-size:14px; font-weight:600;
+  color:var(--ink-muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+  transition:all .15s;
+  display:inline-flex; align-items:center; gap:8px;
+  letter-spacing:-0.005em;
+}
+.tab-btn:hover{color:var(--ink-soft)}
+.tab-btn.active{
+  color:var(--gold);
+  border-bottom-color:var(--gold);
+}
+.tab-count{
+  background:var(--bg-deep);
+  color:var(--ink-muted);
+  font-size:11px; font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+}
+.tab-btn.active .tab-count{
+  background:var(--gold);
+  color:#1a1a1a;
+}
+.tab-badge{
+  font-size:9.5px; font-weight:700;
+  letter-spacing:.06em;
+  color:#8fb0ff;
+  background:rgba(143,176,255,0.10);
+  border:1px solid rgba(91,141,239,0.35);
+  padding:2px 7px;
+  border-radius:0;
+}
+.tab-badge.mirror{
+  color:#b8c98d;
+  background:rgba(184,201,141,0.10);
+  border-color:rgba(140,170,90,0.40);
+}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+.v2-week-badge{font-size:12px;font-weight:600;color:var(--olive)}
+/* ── 세련된 데이터 표 (v2/특별판/거울 공통) ── */
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.data-table thead th{text-align:left;padding:12px 16px;font-family:var(--serif);font-weight:700;font-size:12px;letter-spacing:.02em;color:var(--ink-muted);border-bottom:1px solid var(--line);white-space:nowrap}
+.data-table tbody td{padding:13px 16px;border-bottom:1px solid var(--line-soft);color:var(--ink-soft);vertical-align:middle;line-height:1.45}
+.data-table tbody tr{transition:background .14s}
+.data-table tbody tr:hover{background:rgba(45,212,191,.055)}
+.data-table tbody tr:last-child td{border-bottom:0}
+.data-table tbody td strong{color:var(--ink);font-weight:700}
+.v2-newdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#2DD4BF;margin-right:7px;vertical-align:middle;box-shadow:0 0 6px rgba(45,212,191,.6)}
+.v2-verpill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.v2-verpill.summer{background:rgba(45,212,191,.13);border-color:rgba(45,212,191,.4);color:#7fe6d6}
+.v2-flag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(224,180,90,.15);color:#e0b45a;white-space:nowrap}
+.v2-flag.warn{background:rgba(224,120,110,.16);color:#ef9f92}
+.v2-ok{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(45,212,191,.1);color:#7fbfb2}
+.v2-none{color:var(--ink-faint);font-size:12px}
+.v2-open{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#2DD4BF;border:1px solid rgba(45,212,191,.35);padding:5px 12px;border-radius:20px;transition:.14s;white-space:nowrap}
+.data-table tbody tr:hover .v2-open{background:rgba(45,212,191,.12);border-color:#2DD4BF}
+.v2-filter{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px}
+.v2-pbars{display:grid;gap:6px;margin-top:8px}
+.v2-pbar{display:grid;grid-template-columns:92px 1fr 26px;align-items:center;gap:8px;font-size:12px}
+.v2-pbar-l{color:var(--ink)}
+.v2-pbar-t{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.v2-pbar-f{display:block;height:100%;background:var(--olive)}
+.v2-pbar-n{text-align:right;color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 인증 영역 (초기) -->
+<section id="auth-screen" class="auth-section" style="display:none">
+  <div class="auth-box">
+    <h2>가경T 진단 대시보드</h2>
+    <p>학생군 누적 데이터 분석 — 팀 비밀번호를 입력해주세요.</p>
+    <label>팀 비밀번호</label>
+    <input type="password" id="auth-key" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')authenticate()">
+    <button class="btn" onclick="authenticate()">접속</button>
+    <div class="error-msg" id="auth-error"></div>
+    <p style="margin-top:24px;font-size:12px;text-align:left;background:var(--bg-deep);padding:12px 14px;border-left:2px solid var(--gold)">
+      ※ 한 번 입력하면 브라우저에 저장되어 다음부터는 자동으로 들어옵니다.
+      다른 사람과 공유할 PC면 사용 후 「로그아웃」을 눌러주세요.
+    </p>
+  </div>
+</section>
+
+<!-- 대시보드 본체 -->
+<section id="dashboard-screen" style="display:none">
+  <div class="dash-head">
+    <div>
+      <div class="dash-subtitle">가경 국어 연구소 — 오름 국어학원</div>
+      <h1 class="dash-title">진단 대시보드 — 학생군 분석</h1>
+      <p class="dash-meta">총 <strong id="meta-total">0</strong>명　마지막 새로고침 <span id="meta-time">—</span></p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="loadData()">↻ 새로고침</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <style>
+  .rc-head,.rc-row{display:grid;grid-template-columns:90px minmax(115px,175px) 90px minmax(120px,185px) minmax(96px,148px) 1fr max-content;gap:14px;align-items:center;padding:13px 18px}
+  .rc-head{font-size:11px;letter-spacing:.05em;color:var(--ink-faint);border-bottom:1px solid var(--line)}
+  .rc-row{border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;transition:background .12s}
+  .rc-row:hover{background:rgba(255,255,255,.035)}
+  .rc-row:last-child{border-bottom:none}
+  .rc-date{font-size:12px;color:var(--ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rc-name{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.25}
+  .rc-sub{font-size:12px;color:var(--ink-muted);margin-top:2px}
+  .rc-summary{font-size:13.5px;color:var(--ink-soft)}
+  .rc-chip{justify-self:start;padding:3px 12px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .rc-warn .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(229,115,115,.14);color:#e8908f;white-space:nowrap}
+  .rc-actions{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+  .rc-btn{font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;text-decoration:none;background:var(--gold);color:#1a1a1a;border:1px solid var(--gold);white-space:nowrap;transition:filter .12s}
+  .rc-btn:hover{filter:brightness(1.08)}
+  .rc-btn.ghost{background:transparent;color:var(--gold)}
+  .rc-btn.plain{background:transparent;color:var(--ink-soft);border-color:var(--line)}
+  @media(max-width:860px){.rc-head{display:none}.rc-row{grid-template-columns:1fr auto;gap:6px 10px}.rc-date,.rc-row .rc-summary{grid-column:1/-1;margin-top:2px}}
+  </style>
+  <!-- ★ 최신 응답 (전 진단 통합, 최상단 우선 영역) -->
+  <div class="data-section" id="recent-section" style="margin-bottom:26px;border:1px solid rgba(45,212,191,.45);border-radius:12px;overflow:hidden">
+    <div class="table-controls">
+      <h3 style="margin:0">최신 응답 <span style="font-weight:400;color:var(--ink-muted);font-size:13px">— 모든 진단 통합, 새 응답부터</span></h3>
+      <input type="text" id="recent-search" placeholder="이름/학교 검색" oninput="renderRecentTable()" style="margin-left:auto">
+      <span id="recent-count" style="color:var(--ink-muted);font-size:13px;margin-left:12px"></span>
+    </div>
+    <div id="recent-wrap"><div style="padding:20px;color:var(--ink-muted);font-size:13px">불러오는 중…</div></div>
+  </div>
+
+  <!-- 탭 네비게이션 -->
+  <div class="tab-nav">
+    <button class="tab-btn" onclick="location.href='suneung-view.html'">
+      수능반 정밀 진단
+    </button>
+    <button class="tab-btn active" data-tab="general" onclick="switchTab('general')">
+      학생 종합 <span class="tab-count" id="tab-count-general">0</span>
+    </button>
+    <button class="tab-btn" data-tab="v2" onclick="switchTab('v2')">
+      학습 성향 진단 <span class="tab-count" id="tab-count-v2">0</span>
+    </button>
+    <button class="tab-btn" data-tab="special" onclick="switchTab('special')">
+      특별판 진단 <span class="tab-count" id="tab-count-special">0</span>
+    </button>
+    <button class="tab-btn" data-tab="oreum" onclick="switchTab('oreum')">
+      오름 학교추천 <span class="tab-count" id="tab-count-oreum">0</span>
+    </button>
+    <button class="tab-btn" data-tab="mirror" onclick="switchTab('mirror')">
+      거울 진단 <span class="tab-count" id="tab-count-mirror">0</span>
+    </button>
+  </div>
+  <div id="tab-desc" style="margin:-6px 0 20px;padding:10px 14px;background:var(--bg-paper);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;font-size:13px;color:var(--ink-muted)"></div>
+
+  <!-- ════════ 일반 진단 탭 ════════ -->
+  <div id="tab-general" class="tab-pane active">
+  <style>
+  .sp-dir-controls{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .sp-seg{display:inline-flex;gap:4px;background:var(--bg-deep);border-radius:8px;padding:3px}
+  .sp-seg button{border:0;background:transparent;color:var(--ink-muted);font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:7px;cursor:pointer;font-family:inherit}
+  .sp-seg button.on{background:#14b8a6;color:#052018}
+  #sp-search{
+    flex:1;min-width:180px;max-width:300px;
+    background:var(--bg-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a938f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 14px center;
+    background-size:15px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--ink);
+    font-size:13.5px;font-family:inherit;
+    padding:11px 14px 11px 40px;
+    outline:none;
+    transition:border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  }
+  #sp-search::placeholder{color:var(--ink-muted)}
+  #sp-search:hover{border-color:var(--line-strong)}
+  #sp-search:focus{
+    border-color:var(--gold);
+    background-color:var(--bg-paper);
+    box-shadow:0 0 0 3px rgba(45,212,191,.16);
+  }
+  #sp-search::-webkit-search-cancel-button{
+    -webkit-appearance:none;height:15px;width:15px;cursor:pointer;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238a938f' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  .sp-card.miss{cursor:default;opacity:.72;border-style:dashed}
+  .sp-card.miss:hover{transform:none;border-color:var(--line);box-shadow:none}
+  .sp-sms-btn{margin-left:auto;margin-right:12px;background:rgba(45,212,191,.13);border:1px solid rgba(45,212,191,.42);color:#6EE7D6;font-size:12px;font-weight:700;padding:6px 13px;border-radius:20px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .sp-sms-btn:hover{background:rgba(45,212,191,.26)}
+  .sp-sms-recip{font-size:13px;color:var(--ink-soft);background:var(--bg-elevated);border-radius:9px;padding:13px 15px;line-height:2.1;margin-bottom:14px}
+  .sp-sms-recip b{color:#6EE7D6}
+  .sp-sms-recip span{display:inline-block;background:var(--bg-deep);border-radius:6px;padding:2px 9px;margin:2px 3px;font-size:12.5px;color:var(--ink)}
+  .sp-sms-text{width:100%;min-height:120px;background:var(--bg-deep);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:14px;line-height:1.75;padding:13px 15px;font-family:inherit;resize:vertical;box-sizing:border-box}
+  .sp-sms-note{font-size:12px;color:var(--ink-muted);margin-top:9px;line-height:1.6}
+  .sp-sms-note b{color:var(--ink-soft)}
+  .sp-sms-result{margin-top:13px;font-size:13.5px;min-height:18px;line-height:1.6}
+  .sp-sms-send{flex:1;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#052018;border:0;border-radius:9px;padding:13px;font-size:14px;font-weight:800;cursor:pointer}
+  .sp-sms-cancel{background:transparent;border:1px solid var(--line);color:var(--ink-muted);border-radius:9px;padding:13px 20px;cursor:pointer;font-size:14px}
+  .sms-sec{font-size:12px;font-weight:800;color:var(--ink-soft);margin-bottom:9px}
+  .sms-sec em{font-style:normal;font-weight:500;color:var(--ink-muted);font-size:11.5px;margin-left:4px}
+  .sms-cnt{float:right;font-weight:700;color:#6EE7D6;font-size:11.5px}
+  .sms-dg-row{display:flex;flex-wrap:wrap;gap:8px}
+  .sms-dg{display:inline-flex;align-items:center;gap:8px;background:var(--bg-deep);border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .sms-dg input{accent-color:#14b8a6;width:15px;height:15px}
+  .sms-dg.soon{opacity:.5;cursor:not-allowed}
+  .sms-dg em{font-style:normal;font-size:10.5px;color:var(--ink-muted)}
+  .sms-quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .sms-quick button{background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.34);color:#6EE7D6;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:16px;cursor:pointer;font-family:inherit}
+  .sms-quick button:hover{background:rgba(45,212,191,.22)}
+  .sms-recip-list{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg-deep);padding:4px}
+  .sms-recip-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;margin:0}
+  .sms-recip-row:hover{background:var(--bg-elevated)}
+  .sms-recip-cb{accent-color:#14b8a6;width:16px;height:16px;flex:0 0 auto}
+  .sms-recip-name{font-size:13.5px;color:var(--ink);min-width:56px;font-weight:600}
+  .sms-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px}
+  .sms-badge.on{background:rgba(45,212,191,.16);color:#6EE7D6}
+  .sms-badge.off{background:rgba(255,255,255,.05);color:var(--ink-muted)}
+  .sms-tag{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:12px}
+  .sms-tag.miss{background:rgba(239,159,146,.16);color:#ef9f92}
+  .sms-tag.part{background:rgba(212,181,74,.16);color:#e3c766}
+  .sms-tag.done{background:rgba(45,212,191,.12);color:#6EE7D6}
+  .sms-target{font-size:11.5px;font-weight:700;margin:8px 0 2px}
+  .sms-target.student{color:#6EE7D6}
+  .sms-target.parent{color:#e3c766}
+  .sp-datebar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .sp-datebar button{background:var(--bg-paper);border:1px solid var(--line);color:var(--ink-soft);border-radius:8px;padding:8px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+  .sp-datebar button:hover{border-color:#2DD4BF;color:var(--ink)}
+  .sp-datebar .sp-datepick{font-weight:700;color:var(--ink);font-size:14px}
+  .sp-datebar .sp-datecount{margin-left:4px;font-size:12.5px;color:#6EE7D6;background:rgba(45,212,191,.13);padding:4px 11px;border-radius:20px;font-weight:700}
+  .sp-cal{background:var(--bg-paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;max-width:360px}
+  .sp-cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .sp-cal-h .m{font-family:var(--serif);font-weight:800;color:var(--ink);font-size:15px}
+  .sp-cal-h button{background:transparent;border:0;color:var(--ink-soft);cursor:pointer;font-size:18px;padding:2px 10px;line-height:1}
+  .sp-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .sp-cal-wd{text-align:center;font-size:10.5px;color:var(--ink-muted);padding:3px 0}
+  .sp-cal-d{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:12.5px;color:var(--ink-faint)}
+  .sp-cal-d.has{background:rgba(45,212,191,.1);color:var(--ink);cursor:pointer;font-weight:700}
+  .sp-cal-d.has:hover{background:rgba(45,212,191,.24)}
+  .sp-cal-d.sel{background:#14b8a6 !important;color:#052018 !important}
+  .sp-cal-d.tdy{outline:1.5px solid rgba(45,212,191,.55)}
+  .sp-cal-d .cnt{font-size:9px;color:#6EE7D6;margin-top:1px;font-weight:800}
+  .sp-cal-d.sel .cnt{color:#052018}
+  #student-directory{display:block}
+  .sp-date{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--bg-paper)}
+  .sp-date-h{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+  .sp-date-h:hover{background:var(--bg-elevated)}
+  .sp-date-t{font-family:var(--serif);font-weight:800;font-size:16px;color:var(--ink)}
+  .sp-date-n{font-size:12px;color:#6EE7D6;background:rgba(45,212,191,.14);padding:2px 9px;border-radius:20px;font-weight:700}
+  .sp-date-arw{margin-left:auto;color:var(--ink-muted);transition:.2s;font-size:12px}
+  .sp-date.open .sp-date-arw{transform:rotate(180deg)}
+  .sp-date-body{display:none;padding:2px 16px 16px}
+  .sp-date.open .sp-date-body{display:block}
+  .sp-date-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+  .sp-ended-group{border:1px dashed var(--line);border-radius:12px;margin:16px 0 10px;overflow:hidden;background:var(--bg-paper)}
+  .sp-ended-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;user-select:none;color:var(--ink-muted);font-weight:800;font-size:14px}
+  .sp-ended-head:hover{background:var(--bg-elevated)}
+  .sp-ended-arw{margin-left:auto;transition:.2s;font-size:12px}
+  .sp-ended-group.open .sp-ended-arw{transform:rotate(180deg)}
+  .sp-ended-body{display:none;padding:6px 12px 10px}
+  .sp-ended-group.open .sp-ended-body{display:block}
+  .sp-card{background:var(--bg-paper);border:1px solid var(--line);border-radius:13px;padding:16px 18px 15px;cursor:pointer;transition:.16s}
+  .sp-card:hover{border-color:#2DD4BF;transform:translateY(-2px);box-shadow:0 14px 32px -18px rgba(45,212,191,.55)}
+  .sp-card.risk{border-color:rgba(224,120,110,.42)}
+  .sp-name{font-family:var(--serif);font-weight:800;font-size:17px;color:var(--ink)}
+  .sp-sub{font-size:12.5px;color:var(--ink-muted);margin-top:2px}
+  .sp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+  .sp-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(45,212,191,.14);color:#6EE7D6;white-space:nowrap}
+  .sp-chip.g{background:rgba(127,176,164,.15);color:#a9c29c}
+  .sp-chip.spx{background:rgba(91,141,239,.17);color:#7aa2f5}
+  .sp-chip.mi{background:rgba(143,201,224,.15);color:#8fc9e0}
+  .sp-chip.pa{background:rgba(170,120,235,.16);color:#c79bf0}
+  .sp-chip.mg{background:rgba(139,157,240,.16);color:#b0bdf5}
+  .sp-chip.risk{background:rgba(224,120,110,.17);color:#ef9f92}
+  .sp-chip.sent{background:#5b8def;color:#fff;box-shadow:0 0 0 1px rgba(122,162,245,.45)}
+  .sp-def{font-size:15.5px;line-height:1.92;color:#e6efeb;background:var(--bg-elevated);border-left:3px solid #14b8a6;padding:16px 18px;border-radius:0 8px 8px 0;margin-bottom:18px}
+  .sp-def b{color:#6EE7D6}
+  .sp-risk{font-size:13px;color:#ef9f92;background:rgba(224,120,110,.11);border-radius:8px;padding:11px 14px;margin-bottom:18px}
+  .sp-h4{font-family:var(--serif);font-weight:800;font-size:14px;color:var(--ink-soft);margin:0 0 11px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .sp-diag{border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .sp-diag .t{font-family:var(--serif);font-weight:800;color:var(--ink);font-size:14px}
+  .sp-diag .st{font-size:13px;color:var(--ink-soft);margin-top:4px}
+  .sp-diag a{font-size:12px;color:#2DD4BF;text-decoration:none;border:1px solid rgba(45,212,191,.42);padding:5px 11px;border-radius:20px;white-space:nowrap}
+  .sp-axmini{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .sp-axmini span{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--bg-deep);color:var(--ink-muted)}
+  .sp-pa{padding:10px 2px;border-bottom:1px solid var(--line-soft)}
+  .sp-pa-q{font-size:12.5px;color:var(--ink-muted);line-height:1.45}
+  .sp-pa-a{font-size:14px;color:var(--ink);font-weight:600;margin-top:3px}
+  .sp-interp{background:var(--bg-paper);border:1px solid var(--line);border-radius:10px;padding:17px 19px}
+  .sp-interp p{font-size:14.5px;line-height:1.9;color:#dce7e2;margin:0 0 12px}
+  .sp-interp p:last-child{margin-bottom:0}
+  .sp-interp p b{color:var(--ink)}
+  .sp-interp p.hl{background:rgba(45,212,191,.11);border-left:2px solid #2DD4BF;padding:12px 14px;border-radius:0 7px 7px 0;color:#e6efeb}
+  .sp-interp p.hl b{color:#6EE7D6}
+  .sp-cmp{margin-top:8px}
+  .sp-cmp-head,.sp-cmp-row{display:grid;grid-template-columns:92px 1fr 1fr 62px;gap:11px;align-items:center}
+  .sp-cmp-head{font-size:11px;color:var(--ink-muted);font-weight:700;padding-bottom:7px}
+  .sp-cmp-head .s2{color:#2DD4BF}.sp-cmp-head .s3{color:#8fc9e0}
+  .sp-cmp-row{padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .sp-cmp-ax{font-size:13px;font-weight:700;color:var(--ink)}
+  .sp-cmp-ax .sub{display:block;font-weight:400;font-size:10.5px;color:var(--ink-muted);margin-top:2px;line-height:1.3}
+  .sp-cmp-side{display:flex;align-items:center;gap:8px}
+  .sp-cmp-bar{flex:1;height:7px;border-radius:4px;background:var(--bg-deep);overflow:hidden}
+  .sp-cmp-fill{height:100%;border-radius:4px}
+  .sp-cmp-fill.stu{background:#2DD4BF}.sp-cmp-fill.par{background:#8fc9e0}
+  .sp-cmp-val{font-size:12px;color:var(--ink-soft);width:22px;text-align:right;font-variant-numeric:tabular-nums}
+  .sp-cmp-diff{font-size:11px;font-weight:700;text-align:right}
+  .sp-cmp-diff.hi{color:#ef9f92}.sp-cmp-diff.lo{color:#7fbfb2}
+  </style>
+  <div class="sp-dir-controls">
+    <span style="font-size:12.5px;color:var(--ink-muted);font-weight:600">보기</span>
+    <div class="sp-seg"><button id="sp-seg-date" class="on" onclick="spSetView('date')">날짜별</button><button id="sp-seg-class" onclick="spSetView('class')">학원·반별</button></div>
+    <input type="search" id="sp-search" placeholder="학생 이름 / 학교 검색" oninput="renderStudentDirectory()">
+    <div class="count-info" style="font-size:12px;color:var(--ink-muted)">누적 <strong id="sp-count">0</strong>명 · 이름 클릭, 종합 프로필</div>
+    <button onclick="loadPrivateFile()" title="컴퓨터에 저장한 상담 기록을 이 브라우저로 불러옵니다" style="margin-left:auto;background:#1F3A5F;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">학생 자료 불러오기</button>
+    <button id="sp-migrate-btn" onclick="migrateLocalEditsToServer()" title="이 브라우저에 저장된 소견서 편집본을 서버로 올려 다른 기기·다른 사람도 볼 수 있게 합니다" style="background:#1F3A5F;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">💾 이 기기 편집본 서버로 올리기</button>
+  </div>
+  <div id="student-directory"><div style="padding:22px;color:var(--ink-muted);font-size:13px">불러오는 중…</div></div>
+    </div><!-- /tab-general -->
+
+  <!-- ════════ v2 진단 탭 (비재원생/재원생) ════════ -->
+  <div id="tab-v2" class="tab-pane">
+    <!-- 우선: 최근 신규 응답 -->
+    <div class="data-section" style="margin-bottom:20px">
+      <div class="table-controls">
+        <h3 style="margin:0">최근 응답 <span id="v2-week-badge" class="v2-week-badge"></span></h3>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="v2-ver-filter" class="v2-filter" onchange="renderV2Table()">
+            <option value="">전체 버전</option>
+            <option value="brief">비재원생</option>
+            <option value="standard">재원생 첫</option>
+            <option value="precision">재원생 심층</option>
+            <option value="summer">여름 점검</option>
+          </select>
+          <input type="text" id="v2-search" placeholder="이름, 학교 검색" oninput="renderV2Table()">
+        </div>
+      </div>
+      <div id="v2-table-wrap"></div>
+      <div id="v2-empty" class="empty-state" style="display:none">
+        <h3>학습 진단 응답이 아직 없습니다</h3>
+        <p>비재원생, 재원생, 여름 점검 진단에 응답하면 여기에 표시됩니다.</p>
+      </div>
+    </div>
+    <!-- 보조: 요약 지표 -->
+    <div class="stat-grid" id="v2-stat-grid"></div>
+  </div><!-- /tab-v2 -->
+
+  <!-- ════════ 특별판 진단 탭 ════════ -->
+  <div id="tab-special" class="tab-pane">
+
+    <!-- 특별판 통계 카드 -->
+    <div class="stat-grid" id="special-stat-grid"></div>
+
+    <!-- 특별판 차트 -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>4축 평균 점수 <small>응답자 전체 평균</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="special-chart-axis"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>판정 분포 <small>학교 매칭 결과</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="special-chart-verdict"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>진로 계열 분포 <small>응답자 희망 계열</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="special-chart-track"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>관심 학교 분포 <small>응답자 1지망</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="special-chart-interest"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 위험 신호 강한 학생 -->
+    <div class="chart-card" style="margin-bottom:32px">
+      <h3>고등 내신 위험 신호 강한 학생 <small>위험도 65점 이상</small></h3>
+      <div class="risk-grid" id="special-risk-students"></div>
+    </div>
+
+    <!-- 특별판 응답자 명단 -->
+    <div class="student-table-wrap">
+      <div class="table-controls">
+        <input type="search" id="special-search-input" placeholder="이름/학교 검색">
+        <select id="special-filter-role">
+          <option value="">전체 응답자</option>
+          <option value="parent">학부모</option>
+          <option value="student">학생</option>
+        </select>
+      </div>
+
+      <table class="student-table" id="special-student-table">
+        <thead>
+          <tr>
+            <th>제출 시각</th>
+            <th>응답자</th>
+            <th>이름</th>
+            <th>학교</th>
+            <th>학년</th>
+            <th>판정</th>
+            <th>자료장악</th>
+            <th>사고적용</th>
+            <th>조건변별</th>
+            <th>위험신호</th>
+            <th>관심학교</th>
+            <th>진로</th>
+          </tr>
+        </thead>
+        <tbody id="special-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="special-empty-state" style="display:none">
+        <h3>특별판 응답이 아직 없습니다</h3>
+        <p>학부모/학생이 특별판 진단에 응답하면 여기에 표시됩니다.</p>
+      </div>
+    </div>
+
+  </div><!-- /tab-special -->
+
+  <!-- ════════ 오름 특별판(학교추천) 탭 ════════ -->
+  <div id="tab-oreum" class="tab-pane">
+    <div style="margin-bottom:16px;color:var(--ink-muted);font-size:13px">[오름] 국어 · 군포 관내 6개교 성향별 추천 — 설명회 유입 응답이 최신순으로 쌓입니다.</div>
+    <div id="oreum-table-box">
+      <div style="text-align:center;padding:48px 20px;color:var(--ink-muted)"><h3 style="margin:0;color:var(--ink-soft)">불러오는 중…</h3></div>
+    </div>
+  </div><!-- /tab-oreum -->
+
+  <!-- ════════ 거울 진단 탭 ════════ -->
+  <div id="tab-mirror" class="tab-pane">
+
+    <!-- 거울 통계 카드 -->
+    <div class="stat-grid" id="mirror-stat-grid"></div>
+
+    <!-- 거울 분석 카드 -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>응답 상태 분포 <small>가족 코드별</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="mirror-chart-status"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>메타인지 갭 분포 <small>학생 vs 학부모 응답 차이</small></h3>
+        <div class="chart-canvas-wrap"><canvas id="mirror-chart-gap"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 가족 명단 -->
+    <div class="student-table-wrap">
+      <div class="table-controls">
+        <input type="search" id="mirror-search-input" placeholder="이름/학교/코드 검색">
+        <select id="mirror-filter-status">
+          <option value="">전체 상태</option>
+          <option value="both">양쪽 완료</option>
+          <option value="student_only">학생만 응답</option>
+          <option value="parent_only">학부모만 응답</option>
+        </select>
+      </div>
+
+      <table class="student-table" id="mirror-family-table">
+        <thead>
+          <tr>
+            <th>가족 코드</th>
+            <th>학생 이름</th>
+            <th>학교</th>
+            <th>학년</th>
+            <th>상태</th>
+            <th>메타인지 갭</th>
+            <th>마지막 응답</th>
+            <th>학부모 연락처</th>
+          </tr>
+        </thead>
+        <tbody id="mirror-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="mirror-empty-state" style="display:none">
+        <h3>거울 진단 응답이 아직 없습니다</h3>
+        <p>학생/학부모가 거울 진단에 응답하면 여기에 표시됩니다.</p>
+      </div>
+    </div>
+
+  </div><!-- /tab-mirror -->
+
+  <p style="text-align:center;color:var(--ink-muted);font-size:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:20px">
+    가경 국어 연구소 — 진단 대시보드 v2.0
+  </p>
+</section>
+
+<!-- 학생 상세 모달 -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">학생 상세</h3>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const STORAGE_URL = 'oreum_dashboard_url';
+const STORAGE_KEY = 'oreum_dashboard_key';
+// 수능반 정밀 진단은 답이 암호로 저장되므로 suneung-view.html에서만 본다
+const notSuneung = r => !String(r['응답_JSON']||'').includes('"enc":"suneung');
+
+// ─── 현재 유효한 Apps Script URL (코드 푸시할 때 여기만 갱신) ───
+// localStorage에 박힌 옛 URL은 페이지 로드 시 자동으로 이 값으로 덮어쓰임
+const CURRENT_URL = 'https://script.google.com/macros/s/AKfycby9qU_19oS8xDijJJttVEf5MChRvNW4oLpMlGejsGaSOUp55mJkeQG_sdBmhczitR_B/exec';
+
+// ─── 로그인 ───
+// 적은 비밀번호를 서버(Apps Script CONFIG.apiKey)에 그대로 물어본다. 비밀번호를 바꾸려면 Apps Script에서만 바꾸면 된다.
+// OLD는 바꾸기 전까지 옛 팀 비밀번호로도 들어오게 하는 잠긴 값이다. 비밀번호를 바꾼 뒤에는 저절로 쓸모가 없어진다.
+const OLD = {s:'B9Chu3OfKClB01igozCbPw==',iv:'FDr8MkpqJOXrU2W7',d:'qVbf6AlQFOcDTVRFNKNJf4nBQO9ijC9bWi2NhENyyBHZIfY=',n:600000};
+async function openOld(pw){
+  try{
+    const u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)), c=crypto.subtle;
+    const base=await c.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await c.deriveKey({name:'PBKDF2',salt:u(OLD.s),iterations:OLD.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    return new TextDecoder().decode(await c.decrypt({name:'AES-GCM',iv:u(OLD.iv)},key,u(OLD.d)));
+  }catch(e){ return null; }
+}
+
+let allStudents = [];
+let analysisData = null;
+let charts = {};
+let sortState = { col: '제출일시', dir: 'desc' };
+
+// ─── 인증 ───
+window.addEventListener('DOMContentLoaded', () => {
+  // localStorage의 URL이 코드에 박힌 CURRENT_URL과 다르면 자동 갱신
+  const storedUrl = localStorage.getItem(STORAGE_URL);
+  if (storedUrl && storedUrl !== CURRENT_URL) {
+    localStorage.setItem(STORAGE_URL, CURRENT_URL);
+    console.log('🔄 옛 URL 자동 갱신:', storedUrl, '→', CURRENT_URL);
+  }
+  localStorage.setItem(STORAGE_URL, CURRENT_URL);
+  // 비밀번호 게이트: 저장된 키 있으면 자동 접속, 없으면 비밀번호 입력 화면
+  const savedKey = localStorage.getItem(STORAGE_KEY);
+  if (savedKey) {
+    autoAuthenticate(savedKey);
+  } else {
+    document.getElementById('auth-screen').style.display = 'block';
+    document.getElementById('dashboard-screen').style.display = 'none';
+    const ak = document.getElementById('auth-key'); if (ak) setTimeout(() => ak.focus(), 50);
+  }
+});
+
+async function authenticate() {
+  const input = document.getElementById('auth-key').value.trim();
+  const errEl = document.getElementById('auth-error');
+
+  if (!input) {
+    errEl.textContent = '비밀번호를 입력해주세요.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  await tryKeys(input, true);
+}
+
+async function autoAuthenticate(savedKey) {
+  await tryKeys(savedKey, false);
+}
+
+// 적은 값 그대로, 그다음 옛 비밀번호로 잠근 값 순서로 확인한다
+async function tryKeys(input, typed) {
+  const errEl = document.getElementById('auth-error');
+  let ok = await doAuthFetch(input);
+  if (ok === false) { const old = await openOld(input); if (old) ok = await doAuthFetch(old); }
+  if (ok === true) return;
+  document.getElementById('auth-screen').style.display = 'block';
+  document.getElementById('dashboard-screen').style.display = 'none';
+  if (ok === false) {
+    localStorage.removeItem(STORAGE_KEY);
+    errEl.textContent = typed ? '비밀번호가 일치하지 않습니다.' : '비밀번호가 바뀌었습니다. 새 비밀번호를 적어 주세요.';
+    errEl.style.display = 'block';
+  }
+}
+
+// 맞으면 true, 틀리면 false, 연결이 안 되면 null
+async function doAuthFetch(apiKey) {
+  const errEl = document.getElementById('auth-error');
+  try {
+    const resp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(apiKey)}&action=list`);
+    const data = await resp.json();
+    if (data.error === 'forbidden') {
+      return false;
+    }
+    // 성공
+    localStorage.setItem(STORAGE_URL, CURRENT_URL);
+    localStorage.setItem(STORAGE_KEY, apiKey);
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').style.display = 'block';
+    allStudents = Array.isArray(data) ? data : [];
+    await loadAnalysis();
+    await loadHubRoster(false);
+    renderAll();
+    return true;
+  } catch (err) {
+    errEl.textContent = '연결 실패: ' + err.message;
+    errEl.style.display = 'block';
+    return null;
+  }
+}
+
+function logout() {
+  if (!confirm('로그아웃하시겠습니까?')) return;
+  localStorage.removeItem(STORAGE_URL);
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('dashboard-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'block';
+  document.getElementById('auth-key').value = '';
+}
+
+async function loadData() {
+  const key = localStorage.getItem(STORAGE_KEY);
+  if (!key) return;
+  try {
+    const resp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=list`);
+    allStudents = await resp.json();
+    if (!Array.isArray(allStudents)) allStudents = [];
+    await loadAnalysis();
+    await loadHubRoster(false);
+    renderAll();
+  } catch (err) {
+    alert('새로고침 실패: ' + err.message);
+  }
+}
+
+async function loadAnalysis() {
+  const key = localStorage.getItem(STORAGE_KEY);
+  try {
+    const resp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=analysis`);
+    analysisData = await resp.json();
+  } catch (err) {
+    analysisData = null;
+  }
+}
+
+function renderAll() {
+  document.getElementById('meta-total').textContent = allStudents.length;
+  document.getElementById('meta-time').textContent = new Date().toLocaleString('ko-KR');
+  const generalCountEl = document.getElementById('tab-count-general');
+  if (generalCountEl) generalCountEl.textContent = allStudents.length;
+  renderStats();
+  renderCharts();
+  renderRiskGrid();
+  applyFilters();
+  attachListeners();
+  loadRecentPanel();
+  loadStudentDirectory();
+  const td = document.getElementById('tab-desc'); if (td) td.textContent = TAB_DESC.general;
+}
+
+// ═══════════ 최신 응답 (전 진단 통합 · 최상단) ═══════════
+let recentRows = [];
+const V2_VER_KO = { brief:'비재원생', standard:'재원생 첫', precision:'재원생 심층', summer:'여름 점검' };
+async function loadRecentPanel(){
+  const key = localStorage.getItem(STORAGE_KEY);
+  const get = async (a)=>{ try{ const r=await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=${a}`); const j=await r.json(); return Array.isArray(j)?j:[]; }catch(e){ return []; } };
+  const [v2, sp, mi, or] = await Promise.all([get('v2List').then(L=>L.filter(notSuneung)), get('specialList'), get('mirrorList'), get('oreumList')]);
+  const setC=(id,n)=>{ const el=document.getElementById(id); if(el) el.textContent=n; };
+  setC('tab-count-v2', v2.filter(x=>String(x['버전'])!=='학부모관찰').length); setC('tab-count-special', sp.length); setC('tab-count-mirror', mi.length); setC('tab-count-oreum', or.length);
+  const e = v => String(v==null?'':v);
+  const d10 = v => e(v).slice(0,10);
+  const rows = [];
+  (allStudents||[]).forEach(s=>{
+    rows.push({ date:d10(s['제출일시']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:'일반', col:'#a9c29c', bg:'rgba(127,176,164,.14)', summary:[e(s['4분면 유형']),e(s['16유형 이름'])].filter(Boolean).join(', '),
+      warn:e(s['주의 신호']), url:'result-viewer.html?generalName='+encodeURIComponent(e(s['이름'])) });
+  });
+  const pkey = s => e(s['이름'])+'|'+e(s['학교'])+'|'+e(s['학년']);
+  const parentObs = {}; v2.forEach(s=>{ if(e(s['버전'])==='학부모관찰') parentObs[pkey(s)]=s; });
+  const parentUsed = {};
+  v2.forEach(s=>{
+    if(e(s['버전'])==='학부모관찰') return; // 학부모 관찰은 학생으로 표시하지 않음(매칭만)
+    const w=[]; if(Number(s['고위험수'])>0)w.push('고위험 '+s['고위험수']); if(Number(s['착각수'])>0)w.push('착각 '+s['착각수']);
+    const hasP=!!parentObs[pkey(s)]; if(hasP) parentUsed[pkey(s)]=true;
+    rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:(V2_VER_KO[e(s['버전'])]||e(s['버전'])||'성향'), col:'#3fe0cd', bg:'rgba(45,212,191,.13)',
+      summary:e(s['페르소나'])+(hasP?'  〔학부모관찰 ✓〕':''),
+      warn:w.join(', '), url:'result-viewer.html?v2Name='+encodeURIComponent(e(s['이름'])) });
+  });
+  // 학생 진단이 아직 없는 학부모 관찰은 별도 대기 행으로 표시
+  Object.keys(parentObs).forEach(k=>{ if(parentUsed[k]) return; const s=parentObs[k];
+    rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:'학부모관찰', col:'#c79bf0', bg:'rgba(170,120,235,.15)', summary:'학부모 관찰 (학생 진단 대기)', warn:'', url:'' });
+  });
+  sp.forEach(s=>{
+    rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:'특별판', col:'#7aa2f5', bg:'rgba(91,141,239,.16)', summary:e(s['판정']), warn:e(s['위험신호']),
+      url:'result-viewer.html?name='+encodeURIComponent(e(s['이름'])) });
+  });
+  mi.forEach(s=>{
+    rows.push({ date:d10(s['제출시각']), name:e(s['학생이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:'거울', col:'#c79bf0', bg:'rgba(45,212,191,.15)', summary:(e(s['역할'])==='parent'?'학부모 응답':'학생 응답'), warn:'',
+      url:'result-viewer.html?mirrorCode='+encodeURIComponent(e(s['가족코드'])) });
+  });
+  or.forEach(s=>{
+    const low = String(s['저준비도'])==='Y';
+    const rec = low ? '준비도 낮음(학교 보류)' : (s['추천1'] ? `${e(s['추천1'])} (${e(s['추천1적합도'])}%)` : '');
+    rows.push({ date:d10(s['제출시각']), name:e(s['이름']), school:e(s['학교']), grade:e(s['학년']),
+      kind:'오름추천', col:'#2DD4BF', bg:'rgba(45,212,191,.16)',
+      summary:[(e(s['응답자'])==='parent'?'학부모':'학생'), rec].filter(Boolean).join(' · '), warn:e(s['위험신호']), url:'' });
+  });
+  rows.sort((a,b)=> b.date.localeCompare(a.date));
+  recentRows = rows;
+  renderRecentTable();
+  renderSchoolRoster();
+}
+function renderSchoolRoster(){
+  const el=document.getElementById('school-roster'); if(!el) return;
+  const g={};
+  (recentRows||[]).forEach(r=>{ const s=r.school||'(미기재)'; (g[s]=g[s]||[]).push(r); });
+  const schools=Object.entries(g).sort((a,b)=> b[1].length-a[1].length);
+  if(!schools.length){ el.innerHTML='<div style="padding:16px;color:var(--ink-muted);font-size:13px">응답 없음</div>'; return; }
+  let h='';
+  schools.forEach(([school,list])=>{
+    const warnN=list.filter(r=>r.warn).length;
+    h+=`<div style="padding:12px 14px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><strong style="color:var(--ink);font-size:14px">${school}</strong><span style="color:var(--ink-muted);font-size:12px">${list.length}명</span>${warnN?`<span style="color:var(--crimson);font-size:12px">주의 ${warnN}명</span>`:''}</div><div style="display:flex;flex-wrap:wrap;gap:6px">`;
+    list.forEach(r=>{ h+=`<span onclick="window.open('${r.url}','_blank')" title="${r.kind}${r.warn?', '+r.warn:''}" style="cursor:pointer;font-size:12.5px;padding:3px 10px;border-radius:12px;background:var(--bg-deep);color:${r.warn?'var(--crimson)':'var(--ink-soft)'};border:1px solid ${r.warn?'rgba(229,115,115,.4)':'var(--line)'}">${r.name}${r.warn?' ⚠':''}</span>`; });
+    h+='</div></div>';
+  });
+  el.innerHTML=h;
+}
+function warnPill(w){
+  if(!w) return '<span style="color:var(--ink-faint);font-size:12px">—</span>';
+  const parts=String(w).split(',').map(x=>x.trim()).filter(Boolean);
+  const t=String(w).replace(/"/g,'&quot;');
+  const label=parts.length>2 ? ('주의 '+parts.length+'개') : parts.join(', ');
+  return `<span class="pill" title="${t}">⚠ ${label}</span>`;
+}
+function renderRecentTable(){
+  const wrap=document.getElementById('recent-wrap'); if(!wrap) return;
+  const q=(document.getElementById('recent-search')?.value||'').trim();
+  let rows=recentRows; if(q) rows=rows.filter(r=> (r.name||'').includes(q)||(r.school||'').includes(q));
+  const cnt=document.getElementById('recent-count'); if(cnt) cnt.textContent='총 '+rows.length+'건';
+  if(!rows.length){ wrap.innerHTML='<div style="padding:26px;color:var(--ink-muted);font-size:13px;text-align:center">응답이 없습니다.</div>'; return; }
+  const show=rows.slice(0,15);
+  let h='<div class="rc-head"><div>제출일</div><div>이름</div><div>진단</div><div>요약</div><div>주의 신호</div><div></div><div style="text-align:right">결과지</div></div>';
+  show.forEach(r=>{
+    const isV2=/v2Name=/.test(r.url); const nm=encodeURIComponent(r.name);
+    const acts = isV2 ? `<a class="rc-btn" href="result-viewer.html?v2Name=${nm}&report=teacher" target="_blank">강사용 확인</a><a class="rc-btn ghost" href="result-viewer.html?v2Name=${nm}&report=parent&print=1" target="_blank">통신문 인쇄</a>` : (r.url ? `<a class="rc-btn plain" href="${r.url}" target="_blank">결과지</a>` : '<span class="rc-sub" style="opacity:.6">—</span>');
+    h+=`<div class="rc-row"><div class="rc-date">${r.date}</div><div><div class="rc-name">${r.name}</div><div class="rc-sub">${[r.school,r.grade].filter(Boolean).join(' ')}</div></div><div class="rc-chip" style="background:${r.bg};color:${r.col}">${r.kind}</div><div class="rc-summary">${r.summary||'—'}</div><div class="rc-warn">${warnPill(r.warn)}</div><div></div><div class="rc-actions">${acts}</div></div>`;
+  });
+  if(rows.length>show.length) h+=`<div style="padding:13px 18px;color:var(--ink-faint);font-size:12px;text-align:center;border-top:1px solid var(--line)">최근 ${show.length}건, 전체 ${rows.length}건 — 진단별 상세는 아래 탭</div>`;
+  wrap.innerHTML=h;
+}
+
+function renderStats() {
+  if(!document.getElementById('stat-grid'))return;
+  if (!analysisData) return;
+  const total = analysisData.totalStudents || 0;
+  const risk = analysisData.riskCount || 0;
+  const sec = analysisData.sectionAvgs || {};
+  // 가장 약한 영역
+  const sortedSec = Object.entries(sec).sort((a, b) => a[1] - b[1]);
+  const SEC_NAMES = { A:'학습성향', B:'학습습관', C:'영역별이해도', D:'국어태도', E:'내신대비', F:'수능대비', G:'시험운영', H:'마인드셋' };
+  const weakestSection = sortedSec[0] ? `${SEC_NAMES[sortedSec[0][0]]} (${sortedSec[0][1]}점)` : '—';
+
+  // 4분면 가장 많은 유형
+  const qc = analysisData.quadrantCount || {};
+  const topQuadrant = Object.entries(qc).sort((a, b) => b[1] - a[1])[0];
+  const topQuadStr = topQuadrant ? `${topQuadrant[0]} (${topQuadrant[1]}명)` : '—';
+
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">총 진단 학생</div>
+      <div class="stat-value">${total}</div>
+      <div class="stat-sub">누적 응시자 수</div>
+    </div>
+    <div class="stat-card risk">
+      <div class="stat-label">위험군 학생</div>
+      <div class="stat-value">${risk}</div>
+      <div class="stat-sub">${total > 0 ? (risk / total * 100).toFixed(1) : 0}% — 우선 상담 필요</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">가장 약한 영역</div>
+      <div class="stat-value" style="font-size:18px;line-height:1.2;padding-top:6px">${weakestSection.split(' (')[0]}</div>
+      <div class="stat-sub">${weakestSection.split(' (')[1] ? '평균 ' + weakestSection.split(' (')[1] : ''}</div>
+    </div>
+  `;
+}
+
+function renderCharts() {
+  if(!document.getElementById('chart-sections'))return;
+  if (!analysisData) return;
+
+  // 8축 평균 (레이더)
+  const sec = analysisData.sectionAvgs || {};
+  const secLabels = ['학습성향', '학습습관', '영역별 이해도', '국어태도', '내신대비', '수능대비', '시험운영', '마인드셋'];
+  const secKeys = ['A','B','C','D','E','F','G','H'];
+  drawRadar('chart-sections', secLabels, secKeys.map(k => sec[k] || 0));
+
+  // 학교별
+  const sc = analysisData.schoolCount || {};
+  const sEntries = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  drawBar('chart-schools', sEntries.map(e => e[0]), sEntries.map(e => e[1]), 'vertical');
+}
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function drawDoughnut(canvasId, labels, data, colors) {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: colors,
+        borderColor: '#1a1a1a',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: 'Pretendard', size: 12 }, color: '#e8e6df' } }
+      }
+    }
+  });
+}
+
+function drawBar(canvasId, labels, data, orientation) {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const isH = orientation === 'horizontal';
+  charts[canvasId] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: 'rgba(45,212,191,0.7)',
+        borderColor: '#2DD4BF', borderWidth: 1,
+      }]
+    },
+    options: {
+      indexAxis: isH ? 'y' : 'x',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { family: 'Pretendard', size: 11 }, color: '#9a9a9a' }, grid: { color: 'rgba(74,74,74,0.5)' } },
+        y: { ticks: { font: { family: 'Pretendard', size: 11 }, color: '#e8e6df' }, grid: { color: 'rgba(74,74,74,0.3)' } }
+      }
+    }
+  });
+}
+
+function drawRadar(canvasId, labels, data) {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [{
+        label: '평균 점수',
+        data,
+        backgroundColor: 'rgba(45,212,191,0.20)',
+        borderColor: '#2DD4BF', borderWidth: 2,
+        pointBackgroundColor: '#6EE7D6', pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { stepSize: 25, color: '#9a9a9a', font: { size: 9 } },
+          grid: { color: 'rgba(74,74,74,0.6)' },
+          angleLines: { color: 'rgba(74,74,74,0.8)' },
+          pointLabels: { color: '#e8e6df', font: { family: 'Nanum Myeongjo', size: 11, weight: '700' } }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function renderRiskGrid() {
+  if(!document.getElementById('risk-grid'))return;
+  if (!analysisData) return;
+  const rsc = analysisData.riskSignalCount || {};
+  const sorted = Object.entries(rsc).sort((a, b) => b[1] - a[1]);
+  if (sorted.length === 0) {
+    document.getElementById('risk-grid').innerHTML = '<p style="color:var(--ink-muted);font-size:13px">위험 신호가 감지된 학생이 아직 없습니다.</p>';
+    return;
+  }
+  document.getElementById('risk-grid').innerHTML = sorted.map(([name, count]) => `
+    <div class="risk-item">
+      <div class="name">${name}</div>
+      <div class="count">${count}<span style="font-size:11px;color:var(--ink-muted);font-weight:500">&nbsp;명</span></div>
+    </div>
+  `).join('');
+}
+
+// ─── 학생 테이블 ───
+function applyFilters() {
+  if(!document.getElementById('student-tbody'))return;
+  const search = (document.getElementById('search-input').value || '').toLowerCase().trim();
+  const fq = document.getElementById('filter-quadrant').value;
+  const fr = document.getElementById('filter-risk').value;
+
+  let filtered = allStudents.filter(s => {
+    if (search) {
+      const blob = `${s['이름']||''} ${s['학교']||''}`.toLowerCase();
+      if (!blob.includes(search)) return false;
+    }
+    if (fq && s['4분면 유형'] !== fq) return false;
+    if (fr === 'risk' && !(s['주의 신호'] && String(s['주의 신호']).trim())) return false;
+    if (fr === 'safe' && s['주의 신호'] && String(s['주의 신호']).trim()) return false;
+    return true;
+  });
+
+  // 정렬
+  filtered.sort((a, b) => {
+    let va = a[sortState.col], vb = b[sortState.col];
+    if (typeof va === 'number' && typeof vb === 'number') {
+      return sortState.dir === 'asc' ? va - vb : vb - va;
+    }
+    va = String(va || ''); vb = String(vb || '');
+    return sortState.dir === 'asc' ? va.localeCompare(vb, 'ko') : vb.localeCompare(va, 'ko');
+  });
+
+  document.getElementById('filtered-count').textContent = filtered.length;
+  const tbody = document.getElementById('student-tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('empty-state').style.display = 'block';
+    return;
+  }
+  document.getElementById('empty-state').style.display = 'none';
+
+  tbody.innerHTML = filtered.map((s, i) => {
+    const isRisk = s['주의 신호'] && String(s['주의 신호']).trim();
+    const ts = s['제출일시'] ? new Date(s['제출일시']).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit' }) : '—';
+    return `
+      <tr class="${isRisk ? 'risk' : ''}" data-idx="${allStudents.indexOf(s)}">
+        <td>${ts}</td>
+        <td class="name-cell">${s['이름'] || '—'}</td>
+        <td>${s['학교'] || '—'}</td>
+        <td>${s['학년'] || '—'}</td>
+        <td>${s['4분면 유형'] ? '<span class="pill">' + s['4분면 유형'] + '</span>' : '—'}</td>
+        <td>${s['16유형 이름'] || '—'}</td>
+        <td class="numeric">${s['내신 대응력'] || 0}</td>
+        <td class="numeric">${s['수능 대응력'] || 0}</td>
+        <td class="risk-cell">${s['주의 신호'] || ''}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // 행 클릭, 모달
+  tbody.querySelectorAll('tr').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const idx = parseInt(tr.dataset.idx);
+      openModal(allStudents[idx]);
+    });
+  });
+}
+
+function attachListeners() {
+  if(!document.getElementById('search-input'))return;
+  document.getElementById('search-input').addEventListener('input', applyFilters);
+  document.getElementById('filter-quadrant').addEventListener('change', applyFilters);
+  document.getElementById('filter-risk').addEventListener('change', applyFilters);
+
+  document.querySelectorAll('.student-table th').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (sortState.col === col) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+      else { sortState.col = col; sortState.dir = 'desc'; }
+      document.querySelectorAll('.student-table th').forEach(t => t.classList.remove('sorted'));
+      th.classList.add('sorted');
+      th.querySelector('.sort-arrow').textContent = sortState.dir === 'asc' ? '↑' : '↓';
+      applyFilters();
+    });
+  });
+}
+
+// ─── 학생 상세 모달 ───
+function openModal(s) {
+  if (!s) return;
+  const ts = s['제출일시'] ? new Date(s['제출일시']).toLocaleString('ko-KR') : '—';
+  let written = {};
+  try { written = JSON.parse(s['서술형 JSON'] || '{}'); } catch (e) {}
+
+  let writtenHTML = '';
+  const wEntries = Object.entries(written).filter(([k, v]) => v && String(v).trim());
+  if (wEntries.length > 0) {
+    const W_LABELS = {
+      S1: '국어 시험에서 가장 자주 막히는 순간은?',
+      S2: '국어 문제를 틀렸을 때, 보통 어떤 이유로 틀린다고 생각하나요?',
+      S3: '내신 국어 공부할 때 가장 많이 쓰는 방법은?',
+      S4: '수능형 국어에서 가장 어려운 영역과 그 이유는?',
+      S5: '오답 정리할 때 실제로 종이에 적는 내용은?',
+      S6: '지금 가장 바꿔야 할 국어 공부 습관 한 가지는?',
+      S7: '국어 공부에서 가장 답답한 점은?'
+    };
+    writtenHTML = `
+      <div class="modal-section">
+        <h4>서술형 응답</h4>
+        ${wEntries.map(([k, v]) => `
+          <div class="modal-written-q">${k}. ${W_LABELS[k] || ''}</div>
+          <div class="modal-written-a">${String(v).replace(/\n/g, '<br>')}</div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  document.getElementById('modal-title').textContent = `${s['이름'] || '익명'} — ${s['4분면 유형'] || ''}`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-section">
+      <h4>학생 정보</h4>
+      <dl class="modal-grid">
+        <dt>제출일시</dt><dd>${ts}</dd>
+        <dt>학교 / 학년</dt><dd>${s['학교'] || '—'} ${s['학년'] || ''}</dd>
+        <dt>국어 등급</dt><dd>${s['국어 등급'] || '—'}</dd>
+        <dt>학교 점수 / 모의고사</dt><dd>${s['학교 점수'] || '—'} / ${s['모의고사 점수'] || '—'}</dd>
+        <dt>학생 연락처</dt><dd>${s['학생 연락처'] || '—'}</dd>
+        <dt>학부모 연락처</dt><dd>${s['학부모 연락처'] || '—'}</dd>
+      </dl>
+    </div>
+    <div class="modal-section">
+      <h4>진단 결과</h4>
+      <dl class="modal-grid">
+        <dt>4분면 유형</dt><dd><strong>${s['4분면 유형'] || '—'}</strong></dd>
+        <dt>16유형</dt><dd>${s['16유형 이름'] || '—'} (${s['16유형 코드'] || ''})</dd>
+        <dt>내신 / 수능 대응력</dt><dd>${s['내신 대응력'] || 0} / ${s['수능 대응력'] || 0}</dd>
+        <dt>버전</dt><dd>${s['버전'] || '—'}</dd>
+      </dl>
+    </div>
+    <div class="modal-section">
+      <h4>8개 영역 점수</h4>
+      <div class="modal-scores">
+        <div class="row"><span>A 학습성향</span><span>${s['A.학습성향'] || 0}</span></div>
+        <div class="row"><span>B 학습습관</span><span>${s['B.학습습관'] || 0}</span></div>
+        <div class="row"><span>C 영역별 이해도</span><span>${s['C.영역별이해도'] || 0}</span></div>
+        <div class="row"><span>D 국어태도</span><span>${s['D.국어태도'] || 0}</span></div>
+        <div class="row"><span>E 내신대비</span><span>${s['E.내신대비'] || 0}</span></div>
+        <div class="row"><span>F 수능대비</span><span>${s['F.수능대비'] || 0}</span></div>
+        <div class="row"><span>G 시험운영</span><span>${s['G.시험운영'] || 0}</span></div>
+        <div class="row"><span>H 마인드셋</span><span>${s['H.마인드셋'] || 0}</span></div>
+      </div>
+    </div>
+    ${s['주의 신호'] ? `
+      <div class="modal-section">
+        <h4 style="color:var(--crimson);border-bottom-color:var(--crimson)">주의 신호</h4>
+        <p style="color:var(--crimson);font-family:var(--serif);font-weight:700;font-size:14px;padding:10px 14px;background:rgba(229,115,115,0.08);border-left:2px solid var(--crimson)">${s['주의 신호']}</p>
+      </div>
+    ` : ''}
+    ${writtenHTML}
+    <div style="margin-top:18px;padding:14px 0;border-top:1px dashed var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button onclick="openGeneralParentSummary('${(s['이름'] || '').replace(/'/g, "\\'")}')" style="padding:7px 16px;background:#1a1a1a;color:#2DD4BF;border:1px solid #2DD4BF;font-size:11.5px;cursor:pointer;letter-spacing:.05em;font-weight:600;">📋 학부모 상담용 요약 (한 장)</button>
+      <button onclick="openGeneralFullResult('${(s['이름'] || '').replace(/'/g, "\\'")}')" style="padding:7px 16px;background:#1a1a1a;color:#2DD4BF;border:1px solid #2DD4BF;font-size:11.5px;cursor:pointer;letter-spacing:.05em;font-weight:600;">📄 전체 결과 인쇄</button>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+// 일반 진단 — 학부모 상담용 한 장 요약 새 창 (시트 데이터로 직접 생성)
+function openGeneralParentSummary(name) {
+  const s = allStudents.find(x => x['이름'] === name);
+  if (!s) { alert('학생 데이터를 찾을 수 없습니다.'); return; }
+  const html = buildParentSummaryHTML(s);
+  const win = window.open('', '_blank', 'width=900,height=1200');
+  if (!win) { alert('팝업이 차단되었습니다. 브라우저 팝업 차단을 해제해주세요.'); return; }
+  win.document.write(html);
+  win.document.close();
+}
+
+// 일반 진단 — 전체 결과 인쇄용 풀 결과지 새 창
+function openGeneralFullResult(name) {
+  const url = `result-viewer.html?generalName=${encodeURIComponent(name)}`;
+  window.open(url, '_blank', 'width=900,height=1200,scrollbars=yes');
+}
+
+// ─── 학부모 상담용 한 장 요약 HTML 빌더 ───
+// 시트에 저장된 8축 점수·판정·주의 신호로 직접 생성 (별도 함수 의존 없음)
+function buildParentSummaryHTML(s) {
+  const sec = {
+    A: parseFloat(s['A.학습성향'] || 0),
+    B: parseFloat(s['B.학습습관'] || 0),
+    C: parseFloat(s['C.영역별이해도'] || 0),
+    D: parseFloat(s['D.국어태도'] || 0),
+    E: parseFloat(s['E.내신대비'] || 0),
+    F: parseFloat(s['F.수능대비'] || 0),
+    G: parseFloat(s['G.시험운영'] || 0),
+    H: parseFloat(s['H.마인드셋'] || 0),
+  };
+  const SECTION_NAMES = { A:'학습 성향', B:'학습 습관', C:'영역별 이해도', D:'국어 태도', E:'내신 대비', F:'수능 대비', G:'시험 운영', H:'마인드셋' };
+  const ACTION_MAP = {
+    A: '풀고 나서 "왜 이게 답인지" 한 줄로 적기 (메타인지 훈련)',
+    B: '주 1회 정해진 복습 시간 확보 + 핸드폰 차단 환경',
+    C: '약점 영역(문학/독서/문법)부터 짧은 지문으로 다시 시작',
+    D: '시험과 무관한 짧은 글(에세이나 칼럼) 주 1편 노출',
+    E: '학교 자료 단권화 + 강조점 표시 + 외부 작품 연계',
+    F: '모의고사 시간 측정 풀이 + 〈보기〉 활용 + 근거 짚기',
+    G: '문제당 최대 시간 설정 + 막힘 표시 후 넘기기 루틴',
+    H: '작은 성공 경험을 매주 만들어 기록하기',
+  };
+
+  const sortedAsc = Object.entries(sec).sort((a, b) => a[1] - b[1]);
+  const sortedDesc = Object.entries(sec).sort((a, b) => b[1] - a[1]);
+  const weak2 = sortedAsc.slice(0, 2);
+  const strong2 = sortedDesc.slice(0, 2);
+  const actions = weak2.map(([k]) => ACTION_MAP[k]).filter(Boolean);
+
+  const naeshin = parseFloat(s['내신 대응력'] || 0);
+  const suneung = parseFloat(s['수능 대응력'] || 0);
+  const naeshinScore = s['학교 점수'] || '—';
+  const suneungScore = s['모의고사 점수'] || '—';
+  const grade = s['국어 등급'] || '—';
+
+  const risks = (s['주의 신호'] || '').split(',').map(r => r.trim()).filter(Boolean);
+
+  const dateStr = s['응시일'] || (s['제출일시'] ? String(s['제출일시']).slice(0, 10) : new Date().toISOString().slice(0, 10));
+
+  const escapeHtml = (txt) => String(txt || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+  // 점수대별 코멘트
+  const scoreComment = (v) => {
+    if (v >= 75) return '강점';
+    if (v >= 60) return '안정';
+    if (v >= 45) return '보완 필요';
+    return '집중 보완';
+  };
+  const scoreColor = (v) => {
+    if (v >= 75) return '#3a6b3a';
+    if (v >= 60) return '#5a7a5a';
+    if (v >= 45) return '#0f766e';
+    return '#a53d2a';
+  };
+
+  // 종합 메시지
+  const overallMsg = (() => {
+    const avg = Object.values(sec).reduce((a, b) => a + b, 0) / 8;
+    if (avg >= 70) return `전반적으로 안정된 학습 기반을 갖춘 학생입니다. 강점은 더 다듬고, 보완 영역은 좁은 범위부터 차근히 강화해주시면 좋겠습니다.`;
+    if (avg >= 55) return `기본기는 갖추었으나 영역별 편차가 있는 학생입니다. 약점 영역 1-2개를 집중 보완하면 큰 변화가 가능합니다.`;
+    return `학습 전반의 재정비가 필요한 시점입니다. 가장 약한 두 영역부터 작은 단위로 회복해주시는 걸 권합니다.`;
+  })();
+
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<title>${escapeHtml(s['이름'])} 학생 진단 요약 — 가경T</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+@page { size: A4; margin: 14mm 14mm 12mm 14mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Pretendard', sans-serif; font-size: 11pt; line-height: 1.55; color: #1a1a1a; background: #fff; font-weight: 450; }
+.page { max-width: 182mm; margin: 0 auto; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1a1a1a; padding-bottom: 8px; margin-bottom: 16px; }
+.head-left h1 { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 20pt; letter-spacing: -.01em; }
+.head-left .subtitle { font-family: 'Nanum Myeongjo', serif; color: #0f766e; font-size: 10pt; font-weight: 700; margin-top: 2px; }
+.head-right { text-align: right; font-size: 9pt; color: #5a554c; line-height: 1.6; }
+.head-right strong { font-family: 'Nanum Myeongjo', serif; color: #1a1a1a; font-weight: 800; font-size: 11pt; display: block; }
+.brand { font-family: 'Nanum Myeongjo', serif; font-weight: 700; color: #0f766e; font-size: 8.5pt; letter-spacing: .05em; margin-bottom: 6px; }
+.section { margin-bottom: 14px; }
+.section-title { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 11pt; color: #0f766e; padding-bottom: 4px; margin-bottom: 8px; border-bottom: 1px solid #d4c896; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.score-card { background: #faf6ec; border: 1px solid #e8dcb9; padding: 10px 14px; }
+.score-card .label { font-size: 9pt; color: #0f766e; letter-spacing: .04em; margin-bottom: 4px; }
+.score-card .value { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 16pt; color: #1a1a1a; }
+.score-card .sub { font-size: 9pt; color: #5a554c; margin-top: 2px; }
+.axis-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.axis-table td { padding: 5px 8px; border-bottom: 1px solid #ececec; }
+.axis-table .name { width: 35%; font-weight: 700; }
+.axis-table .bar-cell { width: 50%; }
+.axis-table .bar-track { background: #ececec; height: 7px; width: 100%; position: relative; }
+.axis-table .bar-fill { height: 100%; background: #0f766e; }
+.axis-table .score { width: 15%; text-align: right; font-weight: 700; font-family: 'Pretendard'; }
+.verdict-box { background: #1a1a1a; color: #fff; padding: 14px 18px; margin-bottom: 14px; }
+.verdict-box .label { font-size: 9pt; color: #2DD4BF; letter-spacing: .1em; margin-bottom: 4px; }
+.verdict-box .value { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 14pt; }
+.bullet-list { list-style: none; padding: 0; }
+.bullet-list li { padding: 6px 0 6px 18px; position: relative; font-size: 10pt; line-height: 1.6; }
+.bullet-list li::before { content: '•'; position: absolute; left: 6px; font-weight: 800; color: #0f766e; }
+.risk-box { background: #fff5f0; border-left: 3px solid #d4533b; padding: 10px 14px; margin-bottom: 10px; }
+.risk-box .label { font-size: 9pt; color: #a53d2a; font-weight: 700; margin-bottom: 4px; }
+.risk-box .item { font-size: 10pt; color: #444; padding: 2px 0; }
+.foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #1a1a1a; display: flex; justify-content: space-between; font-size: 9pt; color: #5a554c; }
+.foot-mark { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #0f766e; letter-spacing: .05em; }
+.foot-sign { font-family: 'Nanum Myeongjo', serif; font-weight: 700; }
+.overall-msg { background: #faf6ec; padding: 12px 16px; font-size: 10.5pt; line-height: 1.7; color: #1a1a1a; border-left: 3px solid #0f766e; }
+.print-btn { position: fixed; top: 16px; right: 16px; padding: 8px 16px; background: #1a1a1a; color: #2DD4BF; border: 1px solid #2DD4BF; font-size: 12px; cursor: pointer; letter-spacing: .05em; font-family: 'Pretendard'; }
+@media print { .print-btn { display: none; } }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">📄 인쇄</button>
+<div class="page">
+  <div class="brand">가경 국어 연구소 — 학부모 상담용 한 장 요약</div>
+  <div class="head">
+    <div class="head-left">
+      <h1>${escapeHtml(s['이름'])} 학생</h1>
+      <div class="subtitle">국어 학습 진단 결과</div>
+    </div>
+    <div class="head-right">
+      <strong>${escapeHtml(s['학교'])} ${escapeHtml(s['학년'])}</strong>
+      응시일 ${escapeHtml(dateStr)}<br>
+      국어 등급 ${escapeHtml(grade)}<br>
+      학교 ${escapeHtml(naeshinScore)} / 모의고사 ${escapeHtml(suneungScore)}
+    </div>
+  </div>
+
+  <div class="verdict-box">
+    <div class="label">진단 유형</div>
+    <div class="value">${escapeHtml(s['4분면 유형'] || '미분류')}${s['16유형 이름'] ? `, ${escapeHtml(s['16유형 이름'])}` : ''}</div>
+  </div>
+
+  <div class="section">
+    <div class="overall-msg">${overallMsg}</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">대응력 진단</div>
+    <div class="grid-2">
+      <div class="score-card">
+        <div class="label">내신 대응력</div>
+        <div class="value">${naeshin}<span style="font-size:10pt;color:#888"> / 100</span></div>
+        <div class="sub" style="color:${scoreColor(naeshin)}">${scoreComment(naeshin)}</div>
+      </div>
+      <div class="score-card">
+        <div class="label">수능 대응력</div>
+        <div class="value">${suneung}<span style="font-size:10pt;color:#888"> / 100</span></div>
+        <div class="sub" style="color:${scoreColor(suneung)}">${scoreComment(suneung)}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">8축 영역별 점수</div>
+    <table class="axis-table">
+      ${Object.entries(sec).map(([k, v]) => `
+        <tr>
+          <td class="name">${SECTION_NAMES[k]}</td>
+          <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, v)}%;background:${scoreColor(v)}"></div></div></td>
+          <td class="score" style="color:${scoreColor(v)}">${v}</td>
+        </tr>
+      `).join('')}
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="section">
+      <div class="section-title">강점 영역</div>
+      <ul class="bullet-list">
+        ${strong2.map(([k, v]) => `<li>${SECTION_NAMES[k]} <strong style="color:${scoreColor(v)}">(${v})</strong></li>`).join('')}
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">보완 영역</div>
+      <ul class="bullet-list">
+        ${weak2.map(([k, v]) => `<li>${SECTION_NAMES[k]} <strong style="color:${scoreColor(v)}">(${v})</strong></li>`).join('')}
+      </ul>
+    </div>
+  </div>
+
+  ${risks.length > 0 ? `
+    <div class="section">
+      <div class="risk-box">
+        <div class="label">⚠ 주의 신호</div>
+        ${risks.map(r => `<div class="item">• ${escapeHtml(r)}</div>`).join('')}
+      </div>
+    </div>
+  ` : ''}
+
+  <div class="section">
+    <div class="section-title">가경T 처방 — 우선 실행 2가지</div>
+    <ul class="bullet-list">
+      ${actions.map((a, i) => `<li><strong>${i + 1}. ${escapeHtml(a)}</strong></li>`).join('')}
+    </ul>
+  </div>
+
+  <div class="foot">
+    <div class="foot-mark">가경 국어 연구소</div>
+    <div class="foot-sign">— 가경T</div>
+  </div>
+</div>
+</body></html>`;
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 탭 전환 + 특별판 진단
+// ═══════════════════════════════════════════════════════════════
+
+let specialList = [];
+let specialAnalysisData = null;
+let specialChartsRendered = false;
+
+let mirrorList = [];
+let mirrorAnalysisData = null;
+let mirrorChartsRendered = false;
+
+const TAB_DESC = {
+  general: '학생 이름을 누르면 그 학생이 응시한 모든 진단을 종합해 한눈에 보여줍니다.',
+  v2: '장면형 문항으로 학습 성향과 필요한 관리 방식을 보는 진단 (비재원생, 재원생, 여름 점검)',
+  special: '특별판 — 한티 MEXX 설명회용 / 오름 관내 학교 추천',
+  oreum: '오름 특별판 — [오름] 국어, 군포 관내 6개교 성향별 추천 (설명회 유입). 응답이 최신순으로 쌓입니다.',
+  mirror: '학부모와 자녀의 인식 차이를 비교하는 거울 진단'
+};
+// ═══════════ 학생 종합 (모든 진단 통합 프로필) ═══════════
+let STUDENT_SOURCES=null, STUDENT_INDEX={}, DATE_GROUPS={};
+async function loadStudentDirectory(){
+  const key=localStorage.getItem(STORAGE_KEY); if(!key) return;
+  const get=async(x)=>{ try{ const r=await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=${x}`); const j=await r.json(); return Array.isArray(j)?j:[]; }catch(e){ return []; } };
+  const [gen,v2,sp,mi]=await Promise.all([get('list'),get('v2List').then(L=>L.filter(notSuneung)),get('specialList'),get('mirrorList'),loadReportEdits()]);
+  STUDENT_SOURCES={gen,v2,sp,mi};
+  buildStudentIndex(); renderStudentDirectory();
+}
+const PRIVATE=(()=>{ try{ return JSON.parse(localStorage.getItem('oreum_private_data')||'{}')||{}; }catch(e){ return {}; } })();
+const NAME_ALIAS=PRIVATE.NAME_ALIAS||{};
+function normName(n){ n=String(n||'').trim(); return NAME_ALIAS[n]||n; }
+function schoolNorm(sc){ return String(sc||'').trim().replace(/등학교$/,'').replace(/등학고$/,''); }
+function gradeNorm(g){ g=String(g||'').trim(); const d=g.match(/[1-3]/); if(!d) return g; return (/중/.test(g)?'중':'고')+d[0]; }
+function skey(n,sc,g){ return normName(n)+'|'+schoolNorm(sc)+'|'+gradeNorm(g); }
+// ── 통신문 편집 저장 : 서버(구글 시트 '통신문_편집') + 브라우저 localStorage 백업. 자식창이 window.opener로 호출 ──
+const REPORT_EDIT_LS='oreum_report_edits_v1';
+let REPORT_SERVER_EDITS={};      // {key:{html,ts,editor}} 서버 동기화본
+let REPORT_SERVER_READY=false;   // 백엔드(reportEdits 액션) 배포 완료 여부
+function _reportEdits(){ try{ return JSON.parse(localStorage.getItem(REPORT_EDIT_LS)||'{}'); }catch(e){ return {}; } }
+function _localSet(key,html,ts){ try{ const m=_reportEdits(); m[key]={html:html,ts:ts}; localStorage.setItem(REPORT_EDIT_LS,JSON.stringify(m)); return true; }catch(e){ return false; } }
+// 불러오기 우선순위: 서버 vs 로컬 중 최신(ts) → 둘 다 없으면 원본(null)
+function getReportEditByKey(key){
+  const sv=REPORT_SERVER_EDITS[key], lo=_reportEdits()[key];
+  if(sv&&lo) return (Number(sv.ts||0)>=Number(lo.ts||0))?sv:lo;
+  return sv||lo||null;
+}
+// 대시보드 로드 시 서버 편집본 일괄 조회. 구버전 백엔드면 {error} → 로컬 전용으로 폴백(회귀 없음)
+function loadReportEdits(){
+  const key=localStorage.getItem(STORAGE_KEY); if(!key) return Promise.resolve();
+  return fetch(CURRENT_URL+'?key='+encodeURIComponent(key)+'&action=reportEdits')
+    .then(r=>r.json()).then(d=>{ if(d&&!d.error){ REPORT_SERVER_EDITS=d||{}; REPORT_SERVER_READY=true; } else { REPORT_SERVER_READY=false; } })
+    .catch(()=>{ REPORT_SERVER_READY=false; });
+}
+// 저장: 항상 로컬 백업 + (백엔드 준비됐으면) 서버 저장. 반환=Promise<{ok,server,notReady}>
+function saveReportEdit(key,html){
+  const ts=Date.now();
+  const localOk=_localSet(key,html,ts);
+  if(!REPORT_SERVER_READY) return Promise.resolve({ok:localOk,server:false,notReady:true});
+  REPORT_SERVER_EDITS[key]={html:html,ts:ts};   // 낙관적 반영(내 대시보드는 즉시 최신)
+  const akey=localStorage.getItem(STORAGE_KEY), editor=localStorage.getItem('oreum_editor_name')||'';
+  return fetch(CURRENT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'reportEditSave',auth:akey,key:key,html:html,ts:ts,editor:editor})})
+    .then(r=>r.json()).then(d=>({ok:localOk,server:!(d&&d.error)}))
+    .catch(()=>({ok:localOk,server:false}));
+}
+function clearReportEdit(key){
+  try{ const m=_reportEdits(); delete m[key]; localStorage.setItem(REPORT_EDIT_LS,JSON.stringify(m)); }catch(e){}
+  delete REPORT_SERVER_EDITS[key];
+  if(REPORT_SERVER_READY){ const akey=localStorage.getItem(STORAGE_KEY);
+    fetch(CURRENT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'reportEditDelete',auth:akey,key:key})}).catch(()=>{}); }
+}
+function reportEditCount(){ return Object.keys(_reportEdits()).length; }
+// 이 기기 로컬 편집본을 전부 서버로 올리기(마이그레이션)
+function migrateLocalEditsToServer(){
+  if(!REPORT_SERVER_READY){ alert('서버 백엔드가 아직 준비되지 않았습니다.\nCode.gs 새 버전을 먼저 배포해 주세요.'); return; }
+  const m=_reportEdits(), keys=Object.keys(m);
+  if(!keys.length){ alert('이 기기에 저장된 편집본이 없습니다.'); return; }
+  if(!confirm('이 기기에 저장된 편집본 '+keys.length+'개를 서버로 올릴까요?\n(다른 기기·다른 사람이 열어도 보이게 됩니다)')) return;
+  const akey=localStorage.getItem(STORAGE_KEY), editor=localStorage.getItem('oreum_editor_name')||'';
+  let done=0, fail=0;
+  const jobs=keys.map(k=>fetch(CURRENT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'reportEditSave',auth:akey,key:k,html:m[k].html,ts:m[k].ts||Date.now(),editor:editor})})
+    .then(r=>r.json()).then(d=>{ if(d&&d.error){fail++;} else { done++; REPORT_SERVER_EDITS[k]={html:m[k].html,ts:m[k].ts||Date.now()}; } }).catch(()=>{fail++;}));
+  Promise.all(jobs).then(()=>alert('서버 업로드 완료 ✅\n성공 '+done+'개'+(fail?('\n실패 '+fail+'개 — 인터넷 확인 후 다시 눌러 주세요'):'')));
+}
+function buildStudentIndex(){
+  const S={}; const src=STUDENT_SOURCES||{};
+  const ens=(n,sc,g)=>{ const k=skey(n,sc,g); const scT=String(sc||'').trim(); if(!S[k]) S[k]={key:k,name:normName(n),school:scT,grade:gradeNorm(g),gen:[],v2:[],sp:[],mi:[],parent:[]}; else if(scT.length>String(S[k].school||'').length) S[k].school=scT; return S[k]; };
+  (src.gen||[]).forEach(r=>{ if(r['이름']) ens(r['이름'],r['학교'],r['학년']).gen.push(r); });
+  (src.v2||[]).forEach(r=>{ if(!r['이름'])return; const t=ens(r['이름'],r['학교'],r['학년']); if(r['버전']==='학부모관찰') t.parent.push(r); else t.v2.push(r); });
+  (src.sp||[]).forEach(r=>{ if(r['이름']) ens(r['이름'],r['학교'],r['학년']).sp.push(r); });
+  (src.mi||[]).forEach(r=>{ if(r['학생이름']) ens(r['학생이름'],r['학교'],r['학년']).mi.push(r); });
+  STUDENT_INDEX=S;
+  const G={}; const addD=(dr,n,sc,g)=>{ const d=String(dr||'').slice(0,10); const k=skey(n,sc,g); if(!d||!S[k]||!S[k].name) return; (G[d]=G[d]||{})[k]=true; };
+  (src.gen||[]).forEach(r=>addD(r['제출일시'],r['이름'],r['학교'],r['학년']));
+  (src.v2||[]).forEach(r=>addD(r['제출시각'],r['이름'],r['학교'],r['학년']));
+  (src.sp||[]).forEach(r=>addD(r['제출시각'],r['이름'],r['학교'],r['학년']));
+  (src.mi||[]).forEach(r=>addD(r['제출시각'],r['학생이름'],r['학교'],r['학년']));
+  DATE_GROUPS=G;
+}
+function spRisks(t){
+  const rk=[];
+  (t.gen||[]).forEach(r=>{ if(r['주의 신호']&&String(r['주의 신호']).trim()) rk.push(String(r['주의 신호']).trim()); });
+  (t.v2||[]).forEach(r=>{ if(+r['고위험수']>0) rk.push('고위험 '+r['고위험수']); });
+  (t.sp||[]).forEach(r=>{ if(r['위험신호']&&String(r['위험신호']).trim()) rk.push(String(r['위험신호']).trim()); });
+  return [...new Set(rk)];
+}
+let SP_VIEW='date', SP_DATE=null, SP_CAL_OPEN=false, SP_CAL_MONTH=null;
+// 학생 이름과 상담 기록은 공개 파일에 두지 않는다. 원장님 컴퓨터의 '대시보드 학생 자료.json'을 한 번 불러오면 이 브라우저에만 남는다. 2027-01-01
+function loadPrivateFile(){
+  const i=document.createElement('input'); i.type='file'; i.accept='.json';
+  i.onchange=async()=>{
+    try{ const d=JSON.parse(await i.files[0].text()); if(!d.MYEONDAM_NOTES||!Array.isArray(d.SOGYEON_SENT_NAMES)) throw 0;
+      localStorage.setItem('oreum_private_data',JSON.stringify(d)); location.reload();
+    }catch(e){ alert('대시보드 학생 자료.json 파일을 골라 주세요.'); }
+  };
+  i.click();
+}
+// 반 명단은 운영 허브에서 받아 온다(공개 저장소에 학생 이름을 두지 않음, 허브에서 신규·퇴원을 바꾸면 바로 반영). 2026-10-11
+let CLASS_ROSTER={};
+const HUB_URL='https://script.google.com/macros/s/AKfycbzNg79BjvaVqXZF6LFKIGsH1sOqIjQETgGbB62L6xn6WR5AfcJ0D_xxZ2HO-g5JzSbKBg/exec';
+// 허브 아이디로 로그인해 받는다(2026-12-29, 옛 PIN 폐기). 비밀번호는 바꾼 값만 보내고 저장하지 않는다. 표는 이 탭에서만 쓴다.
+localStorage.removeItem('fa_hub_pin');
+async function hubPost(b){ const r=await fetch(HUB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}); return r.json(); }
+const hubHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function hubAsk(msg){
+  return new Promise(done=>{
+    const d=document.createElement('dialog');
+    d.style.cssText='border:0;border-radius:16px;padding:24px;width:min(340px,90vw);font:inherit;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    d.innerHTML='<form method="dialog"><b style="font-size:17px">허브 로그인</b><p class="m" style="font-size:13px;margin:6px 0 14px"></p>'
+      +'<label style="font-size:12px;font-weight:700">아이디<input name="username" autocomplete="username" required style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:8px;font-size:16px"></label>'
+      +'<label style="font-size:12px;font-weight:700">비밀번호<input name="password" type="password" autocomplete="current-password" required style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:4px 0 16px;border:1px solid #bbb;border-radius:8px;font-size:16px"></label>'
+      +'<button value="ok" style="width:100%;padding:11px;border:0;border-radius:8px;background:#1e3a5f;color:#fff;font-weight:700;font-size:15px">로그인</button></form>';
+    d.querySelector('.m').textContent=msg; document.body.appendChild(d);
+    d.addEventListener('close',()=>{ const f=d.querySelector('form'); const v=d.returnValue==='ok'?{id:f.username.value,pw:f.password.value}:null; d.remove(); done(v); });
+    d.showModal();
+  });
+}
+async function hubLogin(msg){
+  const v=await hubAsk(msg); if(!v) return false;
+  const id=v.id.normalize('NFC').replace(/\s/g,'').slice(0,20), enc=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',enc.encode(v.pw.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  const key=hubHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('mexx-hub|'+id),iterations:210000},k,256));
+  let dev=localStorage.getItem('hub-device'); if(!/^[0-9a-f]{64}$/.test(dev||'')){ dev=hubHex(crypto.getRandomValues(new Uint8Array(32))); localStorage.setItem('hub-device',dev); }
+  const d=await hubPost({action:'login',payload:{id,key,device:dev,label:'성향 진단 화면'}});
+  if(!d.ok) return hubLogin(d.error);
+  if(d.must){ alert('처음에는 운영 허브에서 먼저 로그인해 새 비밀번호를 정해 주세요.'); return false; }
+  sessionStorage.setItem('fa_hub_token',d.token); return true;
+}
+async function loadHubRoster(ask){
+  try{
+    if((ask||!sessionStorage.getItem('fa_hub_token')) && !await hubLogin('반 명단을 허브에서 불러옵니다.')) return false;
+    let d=await hubPost({token:sessionStorage.getItem('fa_hub_token'),action:'faRoster'});
+    if(d.code==='AUTH'){ if(!await hubLogin('로그인 시간이 지났습니다.')) return false; d=await hubPost({token:sessionStorage.getItem('fa_hub_token'),action:'faRoster'}); }
+    if(!d.ok) return false;
+    CLASS_ROSTER=d.classes||{}; SOGYEON_SENT_KEYS=buildSogyeonKeys(); return true;
+  }catch(e){ console.warn('허브 명단 불러오기 실패',e); return false; }
+}
+
+// 반 이름의 학년으로 동명이인 구분 (예: '한티 MEXX 종합 고1', 고1)
+function classGrade(cls){ const m=String(cls||'').match(/고\s*([1-3])|중\s*([1-3])/); if(!m) return ''; return m[1]?('고'+m[1]):('중'+m[2]); }
+// 동명이인 구분용 로스터 이름 "이름(학교)"에서 표시명("이름")만 뽑는다. 진짜 이름엔 괄호가 없으므로 안전.
+function dispName(n){ n=String(n||''); return n.replace(/\s*\([^)]*\)\s*$/,'')||n; }
+// 종합소견서 발송 완료 반 → 카드에 '종합소견서 발송' 뱃지 (이름+학년 키로 동명이인 구분)
+const SOGYEON_SENT_CLASSES=['한티 MEXX 단과 고1','한티 MEXX 단과 고2'];
+// 개별 배부 완료(종합 고1 소견서 인쇄·배부 취합본 30명) — 이름|학년 키
+const SOGYEON_SENT_NAMES=PRIVATE.SOGYEON_SENT_NAMES||[];
+function buildSogyeonKeys(){ return (function(){ const s=new Set(); SOGYEON_SENT_CLASSES.forEach(function(cls){ const g=classGrade(cls); (CLASS_ROSTER[cls]||[]).forEach(function(n){ s.add(n+'|'+g); }); }); SOGYEON_SENT_NAMES.forEach(function(k){ s.add(k); }); return s; })(); }
+let SOGYEON_SENT_KEYS=buildSogyeonKeys();
+// 종강반(토글로 접힘) + 신규 활성 반 개강일
+const ENDED_CLASSES=['한티 MEXX 단과 고1','한티 MEXX 단과 고2','한티 MEXX 종합 고1','한티 MEXX 종합 중3'];
+const CLASS_OPEN_DATE={'MEXX 수능 국어':'8/23 개강','MEXX 화법과 언어 연합':'8/30 개강'};
+function classLookup(cls){
+  const g=classGrade(cls); const byName={}, byNG={};
+  Object.values(STUDENT_INDEX||{}).forEach(t=>{ if(!t.name) return; if(!byName[t.name]) byName[t.name]=t; byNG[t.name+'|'+(t.grade||'')]=t; });
+  return n => {
+    // 동명이인 접미사 "이름(학교)" → 이름 AND 학교에 그 학교 이름 포함하는 응답만 매칭(없으면 미응답 처리)
+    const sm=String(n||'').match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+    if(sm){ const base=sm[1], tok=sm[2];
+      const ab=x=>String(x||'').replace(/\s/g,'').replace('여자고등학교','여고').replace('고등학교','고');
+      const cands=Object.values(STUDENT_INDEX||{}).filter(t=>t.name===base);
+      const hit=cands.find(t=>{ const sc=String(t.school||''); return sc.indexOf(tok)>=0 || ab(sc).indexOf(tok)>=0 || (ab(sc) && tok.indexOf(ab(sc))>=0); });
+      if(hit) return hit;
+      return (cands.length===1 && (!g || !cands[0].grade || cands[0].grade===g)) ? cands[0] : null; }
+    if(!g) return byName[n]||null;
+    const exact=byNG[n+'|'+g]; if(exact) return exact;
+    const any=byName[n];
+    // 같은 이름이 다른 학년으로 응답했다면 동명이인 — 끌어오지 않는다
+    if(any && any.grade && any.grade!==g) return null;
+    return any||null;
+  };
+}
+// 대면 상담지 작성 학생 (오프라인 상담지 수령) — 파일명 기준
+const MYEONDAM_DONE=PRIVATE.MYEONDAM_DONE||[];
+// 대면 상담 요약(7/12 첫수업 대면 상담지 판독) — 학생명, 요약. 종합 통신문 ③ 대면 섹션에 표시.
+const MYEONDAM_NOTES=PRIVATE.MYEONDAM_NOTES||{};
+// 대면 상담 노트/완료 조회 — 이름+학년 키(동명이인 구분)
+function hasMyeondam(name,grade){ return (typeof MYEONDAM_DONE!=='undefined') && MYEONDAM_DONE.indexOf(name+'|'+(grade||''))>=0; }
+function myeondamNote(name,grade){ return ((typeof MYEONDAM_NOTES!=='undefined') && MYEONDAM_NOTES[name+'|'+(grade||'')]) || ''; }
+function spSetView(m){ SP_VIEW=m; const d=document.getElementById('sp-seg-date'), c=document.getElementById('sp-seg-class'); if(d)d.classList.toggle('on',m==='date'); if(c)c.classList.toggle('on',m==='class'); renderStudentDirectory(); }
+// -- 문자 작성기 (진단별 선택 발송) --
+const SMS_LINK='https://oreum1222.github.io/oreum-fassessment/';
+const SMS_DIAGS=[
+  {id:'summer', label:'여름방학 학습 점검 진단', line:'여름방학 학습 진단', target:'student'},
+  {id:'first',  label:'재원생 첫 진단',        line:'재원생 첫 진단',      target:'student'},
+  {id:'parent', label:'학부모 진단', line:'학부모 관찰 진단', target:'parent'}
+];
+let SMS_EDITED=false, SMS_LASTGEN='';
+function classStatus(cls){
+  const roster=CLASS_ROSTER[cls]||[];
+  const look=classLookup(cls);
+  return roster.map(n=>{
+    const t=look(n); const v2=(t&&t.v2)||[];
+    return { name:n, responded:!!t,
+      summer:v2.some(r=>r['버전']==='summer'),
+      first:v2.some(r=>r['버전']==='재원생 첫'),
+      parent:!!(t&&t.parent&&t.parent.length),
+      myeondam:hasMyeondam(n,classGrade(cls)) };
+  });
+}
+function smsTarget(){ const pd=SMS_DIAGS.find(d=>d.target==='parent'); const el=pd&&document.getElementById('smsdg-'+pd.id); return (el&&el.checked)?'parent':'student'; }
+function smsCompose(){
+  if(smsTarget()==='parent'){
+    return '[김가경 국어 연구소]\n안녕하세요. 한티 MEXX 가경T 단과 학부모님께 안내합니다. 자녀 학습 성향 파악을 위한 학부모 관찰 진단을 아직 완료하지 않으셨습니다. 아래에서 참여 부탁드립니다.\n'+SMS_LINK;
+  }
+  const picked=SMS_DIAGS.filter(d=>d.target==='student' && document.getElementById('smsdg-'+d.id) && document.getElementById('smsdg-'+d.id).checked);
+  let clause;
+  if(!picked.length) clause='아래에서 진단에 참여 부탁드립니다.';
+  else clause=picked.map(p=>p.line).join('과 ')+'을 아래에서 참여 부탁드립니다.';
+  return '[김가경 국어 연구소]\n안녕하세요. 한티 MEXX 가경T 단과 수강생에게 안내합니다. 학습 성향 진단 중 아직 완료하지 않은 진단이 있습니다. '+clause+'\n'+SMS_LINK;
+}
+function smsSyncText(){
+  const ta=document.getElementById('sms-text'); if(!ta) return;
+  if(SMS_EDITED && ta.value!==SMS_LASTGEN) return;
+  SMS_LASTGEN=smsCompose(); ta.value=SMS_LASTGEN; SMS_EDITED=false;
+}
+function smsUpdTargetLabel(){
+  const el=document.getElementById('sms-target-lbl'); if(!el) return;
+  const tgt=smsTarget();
+  el.textContent=(tgt==='parent')?'→ 학부모 번호로 발송':'→ 학생 번호로 발송';
+  el.className='sms-target '+tgt;
+}
+function smsRepreselect(){
+  const tgt=smsTarget();
+  const chk=SMS_DIAGS.filter(d=>d.target==='student' && document.getElementById('smsdg-'+d.id) && document.getElementById('smsdg-'+d.id).checked).map(d=>d.id);
+  [].slice.call(document.querySelectorAll('.sms-recip-cb')).forEach(cb=>{
+    if(tgt==='parent'){ cb.checked=(cb.dataset.parent==='0'); return; }
+    let miss=false;
+    if(chk.indexOf('summer')>=0 && cb.dataset.summer==='0') miss=true;
+    if(chk.indexOf('first')>=0 && cb.dataset.first==='0') miss=true;
+    cb.checked=miss;
+  });
+}
+function smsDiagChange(id){
+  const d=SMS_DIAGS.find(x=>x.id===id); const cb=document.getElementById('smsdg-'+id);
+  if(cb && cb.checked){ SMS_DIAGS.forEach(x=>{ if(x.target!==d.target){ const o=document.getElementById('smsdg-'+x.id); if(o) o.checked=false; } }); }
+  smsRepreselect(); smsUpdTargetLabel(); smsSyncText(); smsUpdCount();
+}
+function smsSelectedNames(){ return [].slice.call(document.querySelectorAll('.sms-recip-cb:checked')).map(cb=>cb.value); }
+function smsUpdCount(){ const el=document.getElementById('sms-cnt'); if(el){ const n=smsSelectedNames().length; el.textContent=n?(n+'명 선택'):'선택 없음'; } }
+function smsQuick(mode){
+  [].slice.call(document.querySelectorAll('.sms-recip-cb')).forEach(cb=>{
+    if(mode==='all') cb.checked=true;
+    else if(mode==='none') cb.checked=false;
+    else if(mode==='summer') cb.checked=(cb.dataset.summer==='0');
+    else if(mode==='first') cb.checked=(cb.dataset.first==='0');
+    else if(mode==='parent') cb.checked=(cb.dataset.parent==='0');
+  });
+  smsUpdCount();
+}
+function openSmsModal(cls){
+  const st=classStatus(cls);
+  const nSummer=st.filter(s=>!s.summer).length, nFirst=st.filter(s=>!s.first).length, nParent=st.filter(s=>!s.parent).length;
+  const dg=SMS_DIAGS.map(d=>'<label class="sms-dg'+(d.soon?' soon':'')+'"><input type="checkbox" id="smsdg-'+d.id+'" '+(d.soon?'disabled':(d.target==='student'?'checked':''))+' onchange="smsDiagChange(\''+d.id+'\')"><span>'+d.label+'</span></label>').join('');
+  const rows=st.map(s=>'<label class="sms-recip-row"><input type="checkbox" class="sms-recip-cb" value="'+s.name+'" data-summer="'+(s.summer?1:0)+'" data-first="'+(s.first?1:0)+'" data-parent="'+(s.parent?1:0)+'" onchange="smsUpdCount()"><span class="sms-recip-name">'+s.name+'</span><span class="sms-badge '+(s.summer?'on':'off')+'">여름</span><span class="sms-badge '+(s.first?'on':'off')+'">첫</span><span class="sms-badge '+(s.parent?'on':'off')+'">부모</span><span class="sms-badge '+(s.myeondam?'on':'off')+'">대면</span></label>').join('');
+  document.getElementById('modal-title').textContent=cls+' - 문자 보내기';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="sms-sec">진단 선택 <em>학생 진단 / 학부모 진단 (대상 자동 전환)</em></div>'+
+    '<div class="sms-dg-row">'+dg+'</div>'+
+    '<div id="sms-target-lbl" class="sms-target"></div>'+
+    '<div class="sms-sec" style="margin-top:16px">받는 사람 <em>펼쳐서 체크 · 여름/첫/부모 뱃지=완료</em> <span id="sms-cnt" class="sms-cnt"></span></div>'+
+    '<div class="sms-quick"><button type="button" onclick="smsQuick(\'summer\')">여름 미완료 '+nSummer+'</button><button type="button" onclick="smsQuick(\'first\')">첫 미완료 '+nFirst+'</button><button type="button" onclick="smsQuick(\'parent\')">부모 미완료 '+nParent+'</button><button type="button" onclick="smsQuick(\'all\')">전체</button><button type="button" onclick="smsQuick(\'none\')">해제</button></div>'+
+    '<div class="sms-recip-list">'+rows+'</div>'+
+    '<div class="sms-sec" style="margin-top:16px">메시지</div>'+
+    '<textarea id="sms-text" class="sp-sms-text" oninput="SMS_EDITED=true"></textarea>'+
+    '<div class="sp-sms-note">번호는 서버 <b>반명단</b> 시트에서 조회해 발송돼요(학부모 진단은 학부모 번호). 번호 없는 학생은 자동 제외됩니다.</div>'+
+    '<div id="sms-result" class="sp-sms-result"></div>'+
+    '<div style="display:flex;gap:10px;margin-top:14px"><button class="sp-sms-send" onclick="sendClassSms(\''+cls+'\')">문자 발송</button><button class="sp-sms-cancel" onclick="closeModal()">취소</button></div>';
+  SMS_EDITED=false; smsRepreselect(); smsUpdTargetLabel(); smsSyncText(); smsUpdCount();
+  document.getElementById('modal-overlay').classList.add('active');
+}
+function sendClassSms(cls){
+  const names=smsSelectedNames();
+  const text=(document.getElementById('sms-text').value||'').trim();
+  const tgt=smsTarget();
+  if(!names.length){ alert('받는 사람을 한 명 이상 선택하세요.'); return; }
+  if(!text){ alert('문자 내용을 입력하세요.'); return; }
+  if(!confirm(cls+' · '+names.length+'명 ('+(tgt==='parent'?'학부모':'학생')+' 번호)에게 문자를 발송할까요?')) return;
+  const res=document.getElementById('sms-result'); res.innerHTML='<span style="color:var(--ink-muted)">발송 중…</span>';
+  const key=localStorage.getItem(STORAGE_KEY);
+  const sendCls=(tgt==='parent')?(cls+' (학부모)'):cls;
+  const url=CURRENT_URL+'?key='+encodeURIComponent(key)+'&action=classSms&cls='+encodeURIComponent(sendCls)+'&names='+encodeURIComponent(names.join(','))+'&text='+encodeURIComponent(text);
+  fetch(url).then(r=>r.json()).then(d=>{
+    if(d.error){ res.innerHTML='<span style="color:#ef9f92">발송 실패: '+d.error+'</span>'; return; }
+    const solOk=d.solapi&&(d.solapi.code===200);
+    res.innerHTML='<span style="color:#6EE7D6">✓ '+d.sentCount+'명 발송 요청 완료'+(solOk?'':' (Solapi 응답 확인 필요)')+'</span>'+((d.missing&&d.missing.length)?'<br><span style="color:var(--ink-muted)">번호 없음(제외): '+d.missing.join(', ')+'</span>':'');
+  }).catch(e=>{ res.innerHTML='<span style="color:#ef9f92">발송 오류: '+e.message+'</span>'; });
+}
+function renderClassView(){
+  const wrap=document.getElementById('student-directory'); if(!wrap) return;
+  const q=(document.getElementById('sp-search')?.value||'').trim();
+  let tot=0;
+  function sectionHTML(cls, forceOpen){
+    const names=CLASS_ROSTER[cls]||[];
+    const look=classLookup(cls);
+    let list=names.slice().sort((a,b)=>a.localeCompare(b,'ko-KR')); if(q) list=list.filter(n=>n.includes(q)||cls.includes(q));
+    if(q && !list.length && cls.indexOf(q)<0) return '';
+    tot+=names.length;
+    const done=names.filter(n=>look(n)).length;
+    const full=names.filter(n=>{const t=look(n); return t && (t.v2||[]).some(r=>r['버전']==='summer') && (t.v2||[]).some(r=>r['버전']==='재원생 첫');}).length;
+    const openDate=CLASS_OPEN_DATE[cls];
+    const open=(forceOpen||q)?' open':'';
+    let body;
+    if(!list.length){
+      body=`<div style="padding:14px 4px;color:var(--ink-muted);font-size:13px">${openDate?'<b style="color:#9db8f5">'+openDate+'</b> · ':''}아직 등록된 명단이 없습니다. 학생이 진단에 응답하거나 명단을 추가하면 여기에 표시됩니다.</div>`;
+    } else {
+      body=`<div class="sp-date-grid">`+list.map(n=>{ const t=look(n);
+        if(t) return spCard(t);
+        const _g=classGrade(cls);
+        return `<div class="sp-card miss"><div class="sp-name">${n}</div><div class="sp-sub"><span class="sp-chip risk">미응답</span>${hasMyeondam(n,_g)?'<span class="sp-chip mg">대면</span>':''}</div><button onclick="printRosterComprehensive('${n.replace(/'/g,'')}','${_g}')" style="margin-top:9px;font-size:11px;font-weight:700;color:#8fc9e0;background:rgba(143,201,224,.12);border:1px solid rgba(143,201,224,.25);border-radius:8px;padding:5px 10px;cursor:pointer;font-family:inherit">📄 통신문</button></div>`;
+      }).join('')+`</div>`;
+    }
+    const meta=openDate?`<span class="sp-date-n" style="background:rgba(122,162,245,.16);color:#9db8f5">${openDate}</span>`:`<span class="sp-date-n">완료 ${full} · 응답 ${done} / ${names.length}</span>`;
+    const smsBtn=`<button class="sp-sms-btn" onclick="event.stopPropagation();openSmsModal('${cls}')">✉ 문자 보내기${(names.length-full>0)?` · 미완료 ${names.length-full}`:''}</button>`;
+    return `<div class="sp-date${open}"><div class="sp-date-h" onclick="this.parentNode.classList.toggle('open')"><span class="sp-date-t">${cls}</span>${meta}${smsBtn}<span class="sp-date-arw">▾</span></div><div class="sp-date-body">${body}</div></div>`;
+  }
+  const active=[], ended=[];
+  Object.keys(CLASS_ROSTER).forEach(cls=>{ (ENDED_CLASSES.indexOf(cls)>=0?ended:active).push(cls); });
+  let h='';
+  active.forEach((cls,i)=>{ h+=sectionHTML(cls, i===0); });
+  const endedHTML=ended.map(cls=>sectionHTML(cls,false)).filter(Boolean).join('');
+  if(endedHTML){
+    h+=`<div class="sp-ended-group${q?' open':''}"><div class="sp-ended-head" onclick="this.parentNode.classList.toggle('open')">🗄 종강반 <span class="sp-date-n" style="background:rgba(255,255,255,.06);color:var(--ink-muted)">${ended.length}개 반 · 종료</span><span class="sp-ended-arw">▾</span></div><div class="sp-ended-body">${endedHTML}</div></div>`;
+  }
+  const cnt=document.getElementById('sp-count'); if(cnt) cnt.textContent=tot;
+  wrap.innerHTML = h || '<div style="padding:22px;color:var(--ink-muted);font-size:13px;text-align:center">등록된 반 명단이 없습니다.</div>';
+}
+function spCard(t){
+  const risks=spRisks(t); const V2KO={'비재원생':'비재원생','재원생 첫':'재원생 첫','재원생 심층':'재원생 심층','summer':'여름'};
+  const chips=[];
+  if(SOGYEON_SENT_KEYS.has((t.name||'')+'|'+(t.grade||''))) chips.push('<span class="sp-chip sent">종합소견서 발송</span>');
+  if(t.gen.length) chips.push('<span class="sp-chip g">종합</span>');
+  t.v2.forEach(r=>chips.push(`<span class="sp-chip">${V2KO[r['버전']]||r['버전']||'성향'}</span>`));
+  if(t.sp.length) chips.push('<span class="sp-chip spx">특별판</span>');
+  if(t.mi.length) chips.push('<span class="sp-chip mi">거울</span>');
+  if(t.parent.length) chips.push('<span class="sp-chip pa">학부모</span>');
+  if(hasMyeondam(t.name,t.grade)) chips.push('<span class="sp-chip mg">대면</span>');
+  if(risks.length) chips.push(`<span class="sp-chip risk">주의 ${risks.length}</span>`);
+  return `<div class="sp-card${risks.length?' risk':''}" onclick="openStudentProfile('${t.key.replace(/'/g,'')}')"><div class="sp-name">${t.name||'익명'}</div><div class="sp-sub">${[t.school,t.grade].filter(Boolean).join(' ')||'—'}</div><div class="sp-chips">${chips.join('')}</div></div>`;
+}
+function spToday(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function dayCount(ds){ return DATE_GROUPS[ds]?Object.keys(DATE_GROUPS[ds]).filter(k=>STUDENT_INDEX[k]&&STUDENT_INDEX[k].name).length:0; }
+function renderStudentDirectory(){
+  const wrap=document.getElementById('student-directory'); if(!wrap) return;
+  const tot=Object.values(STUDENT_INDEX||{}).filter(t=>t.name).length;
+  const cnt=document.getElementById('sp-count'); if(cnt) cnt.textContent=tot;
+  const gc=document.getElementById('tab-count-general'); if(gc) gc.textContent=tot;
+  if(SP_VIEW==='class') return renderClassView();
+  return renderDateView();
+}
+function renderDateView(){
+  const wrap=document.getElementById('student-directory'); if(!wrap) return;
+  const q=(document.getElementById('sp-search')?.value||'').trim();
+  const dates=Object.keys(DATE_GROUPS||{}).sort();
+  const today=spToday();
+  if(!SP_DATE){ SP_DATE = DATE_GROUPS[today] ? today : (dates[dates.length-1]||today); }
+  let keys = DATE_GROUPS[SP_DATE] ? Object.keys(DATE_GROUPS[SP_DATE]).filter(k=>STUDENT_INDEX[k]&&STUDENT_INDEX[k].name) : [];
+  if(q) keys=keys.filter(k=>STUDENT_INDEX[k].name.includes(q)||(STUDENT_INDEX[k].school||'').includes(q));
+  keys.sort((x,y)=>STUDENT_INDEX[x].name.localeCompare(STUDENT_INDEX[y].name));
+  let h=`<div class="sp-datebar"><button onclick="spShiftDate(-1)" title="이전 응답일">◀</button><button class="sp-datepick" onclick="spToggleCal()">📅 ${SP_DATE}${SP_DATE===today?' · 오늘':''}</button><button onclick="spShiftDate(1)" title="다음 응답일">▶</button><span class="sp-datecount">${keys.length}명</span></div>`;
+  if(SP_CAL_OPEN) h+=`<div id="sp-cal" class="sp-cal">${spCalHTML()}</div>`;
+  h+= keys.length ? `<div class="sp-date-grid">${keys.map(k=>spCard(STUDENT_INDEX[k])).join('')}</div>` : `<div style="padding:26px;color:var(--ink-muted);font-size:13px;text-align:center">이 날짜엔 응답이 없습니다. 📅를 눌러 다른 날짜를 선택하세요.</div>`;
+  wrap.innerHTML=h;
+}
+function spCalHTML(){
+  if(!SP_CAL_MONTH) SP_CAL_MONTH=[+SP_DATE.slice(0,4), +SP_DATE.slice(5,7)-1];
+  const y=SP_CAL_MONTH[0], m=SP_CAL_MONTH[1];
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const today=spToday();
+  let g=''; ['일','월','화','수','목','금','토'].forEach(w=>g+=`<div class="sp-cal-wd">${w}</div>`);
+  for(let i=0;i<first;i++) g+='<div></div>';
+  for(let d=1;d<=days;d++){ const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const c=dayCount(ds); const cl=['sp-cal-d']; if(c)cl.push('has'); if(ds===SP_DATE)cl.push('sel'); if(ds===today)cl.push('tdy'); g+=`<div class="${cl.join(' ')}" ${c?`onclick="spPickDate('${ds}')"`:''}>${d}${c?`<span class="cnt">${c}</span>`:''}</div>`; }
+  return `<div class="sp-cal-h"><button onclick="spCalMonth(-1)">‹</button><span class="m">${y}. ${String(m+1).padStart(2,'0')}</span><button onclick="spCalMonth(1)">›</button></div><div class="sp-cal-grid">${g}</div>`;
+}
+function spCalMonth(dir){ let y=SP_CAL_MONTH[0], m=SP_CAL_MONTH[1]+dir; if(m<0){m=11;y--;} if(m>11){m=0;y++;} SP_CAL_MONTH=[y,m]; const el=document.getElementById('sp-cal'); if(el) el.innerHTML=spCalHTML(); }
+function spToggleCal(){ SP_CAL_OPEN=!SP_CAL_OPEN; if(SP_CAL_OPEN) SP_CAL_MONTH=[+SP_DATE.slice(0,4),+SP_DATE.slice(5,7)-1]; renderDateView(); }
+function spPickDate(ds){ SP_DATE=ds; SP_CAL_OPEN=false; renderDateView(); }
+function spShiftDate(dir){ const dates=Object.keys(DATE_GROUPS||{}).sort(); if(!dates.length)return; let i=dates.indexOf(SP_DATE); if(i<0)i=dates.length-1; i=Math.max(0,Math.min(dates.length-1,i+dir)); SP_DATE=dates[i]; SP_CAL_OPEN=false; renderDateView(); }
+function josaEN(w){ if(!w) return '은(는)'; const c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) return '은(는)'; return ((c-0xAC00)%28)?'은':'는'; }
+function synthDefine(t){
+  const V2RANK={'재원생 심층':3,'재원생 첫':2,'비재원생':1};
+  const v2m=(t.v2||[]).filter(r=>r['버전']!=='summer').sort((a,b)=>(V2RANK[b['버전']]||0)-(V2RANK[a['버전']]||0))[0];
+  const core=[], also=[];
+  if(v2m&&v2m['페르소나']) core.push(`학습 성향 <b>${v2m['페르소나']}</b>`);
+  if(v2m){ const ax={'자료 장악':+v2m['자료장악'],'사고 적용':+v2m['사고적용'],'조건 변별':+v2m['조건변별'],'오답 메타인지':+v2m['오답메타인지'],'시간 운영':+v2m['시간운영'],'정서 회복':+v2m['정서회복']};
+    const ent=Object.entries(ax).filter(([k,v])=>!isNaN(v)); if(ent.length>=2){ ent.sort((x,y)=>y[1]-x[1]); core.push(`강점 <b>${ent[0][0]}</b>, 약점 <b>${ent[ent.length-1][0]}</b>`); } }
+  const sp=(t.sp||[]).find(r=>r['판정']); if(sp) core.push(`특별판 판정 <b>${sp['판정']}</b>`);
+  const g=(t.gen||[])[0]; if(g&&g['4분면 유형']&&!v2m) core.push(`종합 진단 <b>${g['4분면 유형']}</b>`);
+  if((t.v2||[]).some(r=>r['버전']==='summer')) also.push('여름 학습 점검');
+  if((t.mi||[]).length) also.push('거울 진단');
+  if((t.parent||[]).length) also.push('학부모 관찰');
+  let txt = core.length ? `${t.name}${josaEN(t.name)} ${core.join(', ')} 유형입니다.` : `${t.name}${josaEN(t.name)} 아직 성향을 정의하기엔 데이터가 부족합니다. 진단을 더 응시하면 종합됩니다.`;
+  if(also.length) txt += ` <span style="color:var(--ink-soft)">${also.join(' · ')}도 함께 응시했습니다.</span>`;
+  return {txt, risks:spRisks(t)};
+}
+const PARENT_Q={
+ P1:{q:'아이가 국어(또는 평소) 문제를 틀렸을 때 가장 자주 하는 말은?',o:['"몰랐어"','"알았는데 실수했어"','"시간이 없었어"','"문제가 이상했어"','"왜 틀렸는지 모르겠어"']},
+ P2:{q:'아이의 국어 프린트/노트 상태에 가장 가까운 것은?',o:['잘 모아져 있고 본 흔적이 많다','모아져는 있는데 다시 본 흔적은 적다','일부는 있고 일부는 없다','시험 직전에 찾느라 바쁘다','부모가 챙겨 줘야 한다']},
+ P3:{q:'아이가 긴 글이나 안내문을 볼 때 자주 보이는 모습은?',o:['끝까지 읽고 요지를 말한다','읽긴 읽는데 다시 설명을 요구한다','중간부터 "그래서 뭐 하라는 거야?"라고 묻는다','필요한 부분만 찾으려 한다','아예 읽기 싫어한다']},
+ P4:{q:'시험 직전 아이의 모습에 가깝다.',o:['이미 정리한 것을 반복해서 본다','문제집을 많이 푼다','프린트와 필기를 급하게 찾는다','새로 외울 게 많아 허둥댄다','국어는 뭘 해야 할지 몰라 한다']},
+ P5:{q:'아이가 성적이 안 나왔을 때 회복하는 방식은?',o:['바로 틀린 이유를 확인한다','속상해하지만 다시 보려고 한다','"실수야"라고 하고 넘긴다','한동안 국어를 피한다','부모가 말해야 겨우 본다']},
+ P6:{q:'아이가 "국어 공부했다"는 날, 실제로 남는 흔적은?',o:['푼 문제와 채점/오답 이유','필기/자료 정리','읽은 지문 표시','눈에 띄는 흔적이 별로 없다','정확히 확인하기 어렵다']},
+ P7:{q:'아이가 국어로 하는 질문 중 가장 많은 유형은?',o:['"이 답 왜 아니야?"','"이 지문 무슨 말이야?"','"이거 외워야 해?"','"이거 시험에 나와?"','"뭘 해야 해?"']},
+ P8:{q:'아이가 해설을 본 뒤 자주 하는 말은?',o:['"아, 나 이거 알았는데"','"아예 몰랐네"','"왜 이게 답이지?"','별말 없이 넘긴다','"해설이 이상해"']},
+ P9:{q:'아이가 국어 때문에 반복해서 듣는 지적은?',o:['"꼼꼼히 읽어라"','"근거를 찾아라"','"시간 관리해라"','"미리 시작해라"','"감으로 풀지 마라"']},
+ P10:{q:'시험 기간 아이의 모습에 가깝다.',o:['계획대로 차근차근 한다','벼락치기를 한다','프린트를 못 찾아 헤맨다','시험 범위 자체를 잘 모른다','평소와 큰 차이가 없다']}
+};
+// 학부모 문항 채점 코드(P1~P10) + 6축 산출 (index.html 채점과 동일)
+const AX_DESC={'자료 장악':'학교 자료와 필기, 시험 범위를 빠짐없이 챙기는 힘','사고 적용':'처음 보는 낯선 지문을 이해해 풀어내는 힘','조건 변별':'발문과 선지의 조건을 정확히 읽고 함정 선지를 거르는 힘','오답 메타인지':'틀렸을 때 왜 틀렸는지 스스로 짚어내는 힘','시간 운영':'정해진 시험 시간 안에 실력을 다 발휘하는 힘','정서 회복':'특정 문항에서 흔들려도 무너지지 않고 다시 붙잡는 힘'};
+const PARENT_C={
+ P1:['장악-','변별-','시간-','변별-★','메타-★'], P2:['장악+','장악-','장악-','장악-★','장악-★'],
+ P3:['적용+','적용-','적용-★','','적용-★|정서-'], P4:['장악+','','장악-★','장악-','장악-★'],
+ P5:['메타+|정서+','정서+','메타-★','정서-★','정서-'], P6:['메타+','장악+','','메타-★',''],
+ P7:['메타+|변별+','적용-','장악-','장악-','메타-★'], P8:['메타-★','장악-','메타+','메타-','변별-★'],
+ P9:['변별-','변별-|메타-','시간-','장악-','메타-★'], P10:['장악+','장악-','장악-★','장악-★','정서-']
+};
+function dashV2Flags(code){ if(!code) return []; return code.split('|').map(c=>{ c=c.trim(); if(!c) return null; c=c.replace('★',''); const d=c.includes('-')?-1:1; const ax=c.replace('+','').replace('-','').trim(); return {ax,d}; }).filter(Boolean); }
+function computeParentAxes(pj){
+  const acc={장악:[],적용:[],변별:[],메타:[],시간:[],정서:[]};
+  Object.keys(PARENT_C).forEach(id=>{ const v=pj[id]; if(typeof v!=='number') return; const code=(PARENT_C[id]||[])[v-1]; dashV2Flags(code).forEach(f=>{ if(f.ax&&acc[f.ax]) acc[f.ax].push(f.d); }); });
+  const out={}; Object.keys(acc).forEach(k=>{ const a=acc[k]; out[k]=a.length?Math.round(50+50*(a.reduce((x,y)=>x+y,0)/a.length)):null; }); return out;
+}
+const PERSONA_DESC={
+ '성실누수':'공부량은 충분한데 맞고 틀린 이유를 정밀하게 분류하지 못해 점수로 이어지지 않습니다. 자료는 챙기지만 "왜 틀렸는지"에서 새고 있어요.',
+ '감각의존':'감각은 있으나 맞힌 것과 틀린 것을 모두 "이해했다"로 처리해, 같은 매력적 오답에 반복적으로 걸릴 위험이 큽니다.',
+ '고난도적용':'낯선 지문과 고난도엔 강하지만 학교 자료나 조건 같은 내신 디테일에서 점수를 흘립니다. 모의고사형 강점이 내신으로 잘 이어지지 않아요.',
+ '조건변별':'내용 이해는 되지만 발문과 선지, 서술형 조건에서 실수가 잦습니다. 조건 방어 훈련이 점수를 가장 빠르게 올릴 지점이에요.',
+ '자료장악':'학교 자료와 필기, 범위를 꼼꼼히 챙기는 성실함이 강점입니다. 범위가 넓고 암기 비중이 큰 시험에서 유리합니다.',
+ '사고적용':'낯선 지문을 두려워하지 않고 원리를 이해해 적용합니다. 외부 지문과 고난도 변별이 많은 시험에서 유리합니다.',
+ '균형':'특정 축에 치우치지 않고 고르게 안정적입니다. 강점을 유지하며 약점 축을 조금씩 끌어올리면 됩니다.',
+ '기초재설계':'특정 영역 문제라기보다 국어 학습 처리 전반을 다시 설계할 시점입니다. 한 축씩 기초부터 세워야 합니다.'
+};
+const AX_RX={
+ '자료 장악':'흩어진 자료를 한 곳에 모아 단권화하고, 시험 3주 전 범위표를 직접 만들어 학습하는 것을 권장합니다.',
+ '사고 적용':'낯선 지문을 아는 개념으로 번역하는 연습과 함께, 배운 작품과 낯선 작품을 비교하며 읽기를 권장합니다.',
+ '조건 변별':'정답마다 지문 근거 줄을 표시하고, 발문의 조건에 먼저 밑줄을 긋는 습관을 들이기를 권장합니다.',
+ '오답 메타인지':'오답에는 그 답을 고른 이유까지 한 줄로 적게 하는 것을 권장합니다. 답만 맞추는 오답노트는 큰 의미가 없습니다.',
+ '시간 운영':'실전 시간과 환경에 대한 노출을 늘리고, 풀리지 않는 문제는 표시하고 넘어갔다 마지막에 검토하도록 권장합니다.',
+ '정서 회복':'실수를 감정이 아닌 데이터로 기록하고, 쉬운 문제부터 워밍업하며 성공 경험을 쌓아 가기를 권장합니다.'
+};
+function synthInterpretBlock(t){
+  const e=x=>String(x==null?'':x).replace(/</g,'&lt;');
+  const V2RANK={'재원생 심층':3,'재원생 첫':2,'비재원생':1};
+  const v2m=(t.v2||[]).filter(r=>r['버전']!=='summer'&&r['페르소나']).sort((a,b)=>(V2RANK[b['버전']]||0)-(V2RANK[a['버전']]||0))[0];
+  if(!v2m) return '';
+  const AXC=[['자료 장악','자료장악'],['사고 적용','사고적용'],['조건 변별','조건변별'],['오답 메타인지','오답메타인지'],['시간 운영','시간운영'],['정서 회복','정서회복']];
+  const axes=AXC.map(([n,k])=>[n,+v2m[k]]).filter(x=>!isNaN(x[1]));
+  if(axes.length<4) return '';
+  axes.sort((a,b)=>b[1]-a[1]);
+  const S=axes.slice(0,2), W=axes.slice(-2).reverse();
+  const pd=PERSONA_DESC[v2m['페르소나']]||''; const hr=+v2m['고위험수']||0; const rx=AX_RX[W[0][0]]||'';
+  let h=`<div class="sp-h4" style="margin-top:20px">종합 해석 <span style="font-weight:400;color:var(--ink-muted);font-size:12px">— 모든 응답을 묶어 본 읽기</span></div><div class="sp-interp">`;
+  if(pd) h+=`<p><b>유형: ${e(v2m['페르소나'])}</b> — ${pd}</p>`;
+  h+=`<p><b>강점</b> — ${S[0][0]} ${S[0][1]} · ${S[1][0]} ${S[1][1]}　|　<b>약점</b> — ${W[0][0]} ${W[0][1]} · ${W[1][0]} ${W[1][1]}</p>`;
+  h+=`<p class="hl">즉 <b>${S[0][0]}·${S[1][0]}</b>은 갖췄지만 <b>${W[0][0]}</b>에서 점수가 샙니다. 여기부터 세우면 이미 있는 강점이 점수로 이어집니다.</p>`;
+  h+=`<p><b>처방</b> — 가장 약한 <b>${W[0][0]}</b>부터: ${rx}</p>`;
+  if(hr) h+=`<p><b>주의</b> — 고위험 응답 <b>${hr}건</b>. 어떤 문항에 어떻게 답했는지는 아래 ‘강사용 확인’에서 원문으로 확인하세요.</p>`;
+  h+=`</div>`;
+  return h;
+}
+function comprehensiveEligible(t){
+  const v2m=(t.v2||[]).some(r=>r['버전']!=='summer'&&r['페르소나']);
+  const summer=(t.v2||[]).some(r=>r['버전']==='summer');
+  const parent=t.parent&&t.parent.length>0;
+  const daemyeon=hasMyeondam(t.name,t.grade)||!!myeondamNote(t.name,t.grade);
+  // 네 개가 다 모이지 않아도, 자료가 하나라도 있으면 통신문 생성 가능
+  return v2m||summer||parent||daemyeon;
+}
+function printComprehensive(key){
+  const t=STUDENT_INDEX[key]; if(!t) return;
+  const w=window.open('','_blank','width=920,height=1040');
+  if(!w){ alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.'); return; }
+  w.document.write(buildComprehensiveReport(t)); w.document.close(); w.focus();
+}
+// 온라인 진단 미응답(명단만/대면만 있는) 학생용 — 합성 t로 통신문 생성
+function printRosterComprehensive(name,grade){
+  const _nt=myeondamNote(name,grade)||''; let _sch=''; const _sm=_nt.match(/학교[:：]\s*([^/\n]+)/); if(_sm) _sch=_sm[1].trim();
+  const t={name:name,grade:grade||'',school:_sch,v2:[],parent:[],gen:[],sp:[],mi:[]};
+  const w=window.open('','_blank','width=920,height=1040');
+  if(!w){ alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.'); return; }
+  w.document.write(buildComprehensiveReport(t)); w.document.close(); w.focus();
+}
+const DEEP_CLOSING=PRIVATE.DEEP_CLOSING||{};
+function josaEun(w){var c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return '은';return ((c-0xAC00)%28)?'은':'는';}
+function josaEul(w){var c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return '을';return ((c-0xAC00)%28)?'을':'를';}
+function josaIGa(w){var c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return '가';return ((c-0xAC00)%28)?'이':'가';}
+function noteGrades(note){
+  if(!note) return {naesin:null,mogo:null,best:null,worst:null,naesinMin:null,naesinMax:null,mogoMin:null,mogoMax:null,naesinFluc:false,mogoFluc:false,naesinList:[],mogoList:[]};
+  function rep(list){ var cnt={},b=null,bc=0; list.forEach(function(g){cnt[g]=(cnt[g]||0)+1;}); Object.keys(cnt).forEach(function(k){var c=cnt[k],g=+k; if(c>bc||(c===bc&&g>b)){bc=c;b=g;}}); return b; }
+  var naesin=null, mogo=null, naesinMin=null, naesinMax=null, mogoMin=null, mogoMax=null, naesinList=[], mogoList=[];
+  var nseg=note.match(/내신[\s\S]{0,24}?국어\s*([1-5](?:(?:\s*등급)?\s*[,\-~→]\s*[1-5])*)/);
+  if(nseg){ naesinList=nseg[1].split(/[^1-5]+/).filter(Boolean).map(Number); if(naesinList.length){ naesin=rep(naesinList); naesinMin=Math.min.apply(null,naesinList); naesinMax=Math.max.apply(null,naesinList); } }
+  var mseg=note.match(/(?:모의고사|모고)[\s\S]{0,20}?국어\s*([1-5](?:(?:\s*등급)?\s*[,\-~→]\s*[1-5])*)/);
+  if(mseg){ mogoList=mseg[1].split(/[^1-5]+/).filter(Boolean).map(Number); }
+  else { var re2=/(?:모고|모의고사|[0-9]+월)[^\n]{0,30}?국어\s*([1-5])(?:\s*[~\-]\s*([1-5]))?/g, mm; while((mm=re2.exec(note))){ mogoList.push(+mm[1]); if(mm[2]) mogoList.push(+mm[2]); } }
+  if(/올\s*1/.test(note)) mogoList.push(1);
+  if(mogoList.length){ mogo=rep(mogoList); mogoMin=Math.min.apply(null,mogoList); mogoMax=Math.max.apply(null,mogoList); }
+  var all=[]; if(naesin!=null)all.push(naesin); if(mogo!=null)all.push(mogo);
+  return {naesin:naesin, mogo:mogo, best:all.length?Math.min.apply(null,all):null, worst:all.length?Math.max.apply(null,all):null, naesinMin:naesinMin, naesinMax:naesinMax, mogoMin:mogoMin, mogoMax:mogoMax, naesinFluc:(naesinMin!=null&&naesinMin!==naesinMax), mogoFluc:(mogoMin!=null&&mogoMin!==mogoMax), naesinList:naesinList, mogoList:mogoList};
+}
+function nickOf(name){ if(!name) return ''; var g=name.length>=3?name.slice(1):name; var c=g.charCodeAt(g.length-1); var jong=(c>=0xAC00&&c<=0xD7A3)&&((c-0xAC00)%28!==0); return jong?g+'이':g; }
+function seedOf(s){ var h=0; s=s||''; for(var i=0;i<s.length;i++) h=(h*131+s.charCodeAt(i))>>>0; return h; }
+function pickV(pool,seed,frame){ var h=((seed>>>0) ^ (((frame||0)+0x9E3779B9)>>>0))>>>0; h=Math.imul(h^(h>>>16),2246822519)>>>0; h=Math.imul(h^(h>>>13),3266489917)>>>0; h=(h^(h>>>16))>>>0; return pool[Math.floor((h/4294967296)*pool.length)]; }
+function genDeepClosing(t, axes, S, W, persona, note, summer, parentAx){
+  var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});};
+  var nm=e(dispName(t.name));
+  var nick=e(nickOf(dispName(t.name))); var seed=seedOf(t.name||'');
+  var axv={}; axes.forEach(function(pp){axv[pp[0]]=pp[1];});
+  var SKILL=['자료 장악','사고 적용','조건 변별','오답 메타인지'];
+  var sk=SKILL.filter(function(a){return axv[a]!=null&&!isNaN(axv[a]);}).map(function(a){return [a,axv[a]];});
+  var skSorted=sk.slice().sort(function(a,b){return b[1]-a[1];});
+  var topSk=skSorted[0], w0=skSorted[skSorted.length-1], w1=skSorted[skSorted.length-2];
+  var skAvg=sk.length?Math.round(sk.reduce(function(a,x){return a+x[1];},0)/sk.length):0;
+  var timeV=axv['시간 운영'], emoV=axv['정서 회복'];
+  var ssc={}, smg=null; try{ if(summer){ var ssj=JSON.parse(summer['분석_JSON']||'{}'); ssc=ssj.score||{}; smg=ssj.mgmt||null; } }catch(_e){}
+  var sEffort=(typeof ssc.effort==='number'?ssc.effort:null), sMeta=(typeof ssc.meta==='number'?ssc.meta:null), sCare=(typeof ssc.care==='number'?ssc.care:null), sGrowth=(typeof ssc.growth==='number'?ssc.growth:null), sEff=(typeof ssc.efficacy==='number'?ssc.efficacy:null);
+  var STRENGTH={'자료 장악':'학교 자료와 범위를 성실히 챙기는 힘','사고 적용':'낯선 지문을 읽어내는 사고력','조건 변별':'조건을 정확히 가려내는 힘','오답 메타인지':'틀린 이유를 스스로 짚어내는 힘'};
+  var NEED={'자료 장악':'무엇을 근거로 읽고 무엇을 챙길지 잡는 힘','사고 적용':'낯선 지문에 아는 개념을 적용하는 힘','조건 변별':'발문과 선지의 조건을 가려내는 힘','오답 메타인지':'틀린 이유를 스스로 짚어내는 힘'};
+  var RX={'자료 장악':'무엇을 근거로 읽고 무엇을 챙길지 자료를 장악하는 법','사고 적용':'낯선 지문에 아는 개념을 적용하는 법','조건 변별':'발문과 선지의 조건을 정확히 가려내는 법','오답 메타인지':'틀린 이유를 한 줄로 남겨 다음 실력으로 바꾸는 법'};
+  var SPOS={'자료 장악':'자료와 범위를 성실히 챙기는 힘','사고 적용':'낯선 지문도 이해해 읽어내는 힘','조건 변별':'발문과 선지의 조건을 가려내는 힘','오답 메타인지':'틀린 이유를 짚어내는 힘'};
+  var WCONS={'자료 장악':'무엇을 근거로 읽고 챙길지 잡지 못해','사고 적용':'낯선 지문 앞에서 아는 개념을 꺼내 적용하지 못해','조건 변별':'읽은 내용을 발문과 선지의 조건에 맞춰 정답으로 확정하지 못해','오답 메타인지':'틀린 이유를 짚어 다음에 반영하지 못해 같은 실수가 반복되어'};
+  var g=noteGrades(note), naesin=g.naesin, mogo=g.mogo, best=g.best, worst=g.worst;
+   var naesinFluc=g.naesinFluc, mogoFluc=g.mogoFluc, naesinMin=g.naesinMin, naesinMax=g.naesinMax, mogoMin=g.mogoMin, mogoMax=g.mogoMax;
+  var gap=(naesin!=null&&mogo!=null&&Math.abs(naesin-mogo)>=2), topStrong=(topSk&&topSk[1]>=70);
+  var good=(mogo!=null&&mogo<=2)||(naesin!=null&&naesin<=1);
+  var MOGO_PCT={1:4,2:11,3:23,4:40,5:60}, NAESIN_PCT={1:10,2:34,3:66,4:90,5:100};
+  var mogoTier=function(gg){return gg===1?'최상위권':gg===2?'상위권':gg===3?'중상위권':'중위권';};
+  var gradeSentence=(function(){
+    var nStr=naesinFluc?('내신 국어 '+naesinMin+'~'+naesinMax+'등급'):('내신 국어 '+naesin+'등급');
+    var mStr=mogoFluc?('모의고사 국어 '+mogoMin+'~'+mogoMax+'등급'):('모의고사 국어 '+mogo+'등급');
+    if(mogo!=null&&naesin!=null){ var mp=MOGO_PCT[mogo], np=NAESIN_PCT[naesin];
+      if(np-mp>=20) return '<b>'+mStr+'</b>'+(mogoFluc?'을 오가며 ':'으로 ')+mogoTier(mogo)+'의 실력을 보이지만, <b>'+nStr+'</b>'+(naesinFluc?'을 오가며 내신에서는 그만큼 점수가 나오지 않고 있습니다':'으로 내신에서는 그만큼 점수가 나오지 않고 있습니다');
+      if(mp-np>=20) return '<b>'+nStr+'</b>'+(naesinFluc?'을 오가며 상대적으로 안정적인 편이지만':'은 안정적이지만')+', <b>'+mStr+'</b>으로 낯선 지문이 쏟아지는 모의고사에서 점수가 빠집니다';
+      if(naesinFluc||mogoFluc) return '<b>'+nStr+'</b>'+(naesinFluc?'을 오가고':'을 유지하고')+', <b>'+mStr+'</b>'+(mogoFluc?'을 오가고':'을 유지하고')+' 있습니다';
+      return '내신과 모의고사에서 <b>국어 '+naesin+'등급, '+mogo+'등급</b>의'+(mogo<=2?' 상위권':'')+' 성적을 유지하고 있습니다'; }
+    if(mogo!=null) return mogoFluc?('<b>'+mStr+'</b> 사이에서 오르내리고 있습니다'):('<b>'+mStr+'</b>으로 '+mogoTier(mogo)+'의 성적을 유지하고 있습니다');
+    if(naesin!=null) return naesinFluc?('<b>'+nStr+'</b> 사이에서 오르내리고 있습니다'):('<b>'+nStr+'</b>의 성적을 유지하고 있습니다');
+    return '';
+  })();
+  function band(v){return v>=85?'매우 높음':v>=70?'높음':v>=45?'보통':v>=25?'낮음':'매우 낮음';}
+  var PRI={'자료 장악':1,'사고 적용':2,'조건 변별':3,'오답 메타인지':4};
+  var rxAx=[w0[0]]; if(w1&&w1[0]!==w0[0]) rxAx.push(w1[0]);
+  rxAx.sort(function(a,b){return PRI[a]-PRI[b];});
+  var rxSteps=rxAx.map(function(a){return RX[a];});
+  var rxChain=rxSteps.join(', ');
+  var CJ=axv['자료 장악'], CS=axv['사고 적용'], CG=axv['조건 변별'], CM=axv['오답 메타인지'];
+  var found=(timeV>=70&&emoV>=70)?'both':(emoV>=70?'emo':(timeV>=70?'time':'none'));
+  var STR2={'사고 적용':'낯선 지문을 읽어내는 사고 적용','자료 장악':'자료와 범위를 챙기는 자료 장악'};
+  var LEV={'사고 적용':'낯선 지문을 읽어내는 힘','자료 장악':'자료를 챙기는 힘'};
+  var contentTop=[['사고 적용',CS],['자료 장악',CJ]].filter(function(x){return x[1]>=55;}).sort(function(a,b){return b[1]-a[1];});
+  var verify=[['조건 변별',CG],['오답 메타인지',CM]].sort(function(a,b){return a[1]-b[1];});
+  var verifyLow=verify.filter(function(x){return x[1]<45;});
+  var sagoHigh=CS>=65, mismatch=(sagoHigh&&mogo!=null&&mogo>=3);
+  var underrate=(good&&!gap&&skAvg<45&&!sagoHigh);
+  var solid=(good&&!verifyLow.length&&!mismatch&&skAvg>=50&&contentTop.length>0&&!naesinFluc&&!mogoFluc);
+  var weak=''; try{ var wm=(note||'').match(/취약[:：]\s*([^\n.]+)/); if(wm) weak=wm[1].trim().replace(/[,\s]+$/,''); }catch(_e){}
+  // 성적 궤적(등급 흐름 화살표) + 교차근거(타 과목)
+  var naesinList=g.naesinList||[], mogoList=g.mogoList||[];
+  function seqStr(list){ return (list&&list.length>=2&&(new Set(list)).size>=2)?list.join('→'):''; }
+  var trajStr=seqStr(mogoList)||seqStr(naesinList);
+  var trajKind=seqStr(mogoList)?'모의고사':'내신';
+  var otherSubj=null; try{ var om=(note||'').match(/수학[^\n]{0,14}?([1-5])\s*등급/); if(om) otherSubj={g:+om[1]}; }catch(_e){}
+  var structClaim=pickV(['같은 방식으로 공부해 굳어진 ‘학습 구조의 천장’입니다','아직 국어를 국어의 방식으로 익히지 못해 생긴 정체입니다','읽는 방식이 아직 국어에 맞춰지지 않아 생긴 정체입니다'],seed,8);
+  var crossSent=otherSubj?(' 수학에서 '+otherSubj.g+'등급을 받을 만큼 사고력은 충분한데도 국어만 그 자리에 머무는 것은, 머리가 아니라 국어를 다루는 방법의 문제입니다.'):'';
+  var _lg=trajStr.slice(-1), trajJosa=(_lg==='1'||_lg==='3')?'은':'는';
+  var trajLead=trajStr?(nm+' 학생의 '+trajKind+' 국어 등급 '+trajStr+trajJosa+' 실력의 한계가 아니라, <b>'+structClaim+'</b>.'+crossSent+' '):'';
+  var quoteStr='', quoteKind='';
+  try{ var qm=(note||'').match(/["“”']([^"“”']{6,42})["“”']/); if(qm){ quoteStr=qm[1].trim(); quoteKind=/(못|안\s*되|어렵|막|힘들|모르|부족|헷갈|엄두|안\s*됨|어려)/.test(quoteStr)?'diff':'will'; } }catch(_e){}
+  var willSent=(quoteStr&&quoteKind==='will')?(' '+nick+josaIGa(nick)+' 스스로 밝힌 “'+e(quoteStr)+'”라는 마음이 이 방향과 만나면 변화는 더 빨라집니다.'):'';
+  var amp=(mogoFluc && (mogoMax-mogoMin)>=2);
+  var bothPool=['<b>시험을 끝까지 침착하게 치러내는 토대는 이미 갖추었습니다.</b> 시간 운영 '+timeV+'점과 정서 회복 '+emoV+'점으로, 시간에 쫓기지도 한 문제에 흔들려 무너지지도 않습니다. ','<b>끝까지 흔들리지 않고 시험을 치러내는 힘은 이미 단단합니다.</b> 시간 운영 '+timeV+'점, 정서 회복 '+emoV+'점으로, 시간에 쫓기거나 한 문제에 무너지는 일이 없습니다. ','<b>시험장에서 끝까지 버텨 내는 토대는 이미 갖추었습니다.</b> 시간 운영 '+timeV+'점과 정서 회복 '+emoV+'점으로, 시간과 멘탈에서 새어 나가는 점수는 없습니다. '];
+  var emoPool=['정서 회복 '+emoV+'점으로, 시험에서 쉽게 흔들리지 않는 단단함은 갖추었습니다. ','정서 회복 '+emoV+'점으로, 한 문제에 흔들려도 무너지지 않는 힘은 이미 있습니다. '];
+  var timePool=['시간 운영 '+timeV+'점으로, 시간에 쫓기지 않고 끝까지 치러내는 힘은 갖추었습니다. ','시간 운영 '+timeV+'점으로, 시험을 끝까지 운영하는 힘은 이미 있습니다. '];
+  var fClause=(found==='both')?pickV(bothPool,seed,1):(found==='emo'?pickV(emoPool,seed,1):(found==='time'?pickV(timePool,seed,1):''));
+  var gradeStmt=gradeSentence?('성적을 보면 '+gradeSentence+'.'):'';
+  var p1,p2,p3,p4;
+  if(contentTop.length){
+    var csTxt=contentTop.map(function(x){return STR2[x[0]]+' '+x[1]+'점';}).join(', ');
+    var pivot=solid?(gradeStmt+' 진단과 성적이 서로 잘 맞습니다.'):((found==='both'?'무너질 이유가 없어 보이는 조건인데, ':'')+gradeStmt);
+    var who1=trajLead?'':(nm+' 학생은 ');
+    p1='<p style="margin:0 0 10px">'+trajLead+who1+fClause+csTxt+'으로 '+(contentTop[0][1]>=70?'낯선 지문을 다루는 힘도 높게':'실력의 바탕도 무난하게')+' 나왔습니다. '+(trajLead?'':pivot)+'</p>';
+  } else {
+    var gt=gradeSentence?(good?(' 그런데 '+gradeStmt+' 진단이 실제 성적보다 오히려 낮게 나오고 있습니다.'):(' '+gradeStmt+' 진단과 성적이 같은 방향을 가리킵니다.')):'';
+    var who2=trajLead?'':(nm+' 학생은 ');
+    p1='<p style="margin:0 0 10px">'+trajLead+who2+fClause+'아직 실력의 바탕이 되는 축들이 뚜렷하게 올라오지 않았습니다(가장 높은 '+topSk[0]+'도 '+topSk[1]+'점).'+(trajLead?'':gt)+'</p>';
+  }
+  if(solid){
+    var solidP2Pool=['실력과 성적이 함께 자리를 잡아, 지금은 약점을 메우기보다 <b>상위권을 더 단단히 굳히는 단계</b>입니다.','진단과 성적이 같은 곳을 가리키는 지금은, 약점을 메우기보다 <b>상위권을 더 두껍게 다지는 단계</b>입니다.','실력과 점수가 나란히 올라온 만큼, 지금은 <b>흔들리지 않는 상위권으로 굳혀 두는 단계</b>입니다.'];
+    p2='<p style="margin:0 0 10px">'+pickV(solidP2Pool,seed,2)+' 상대적으로 낮은 '+w0[0]+' '+w0[1]+'점을 조금 더 다지'+(weak?'고, 상담에서 확인된 취약 영역('+weak+')을 집중적으로 메우면':'면')+' 됩니다.</p>';
+  } else if(contentTop.length&&verifyLow.length){
+    var leakOpen=pickV(['이 '+(gap?'격차':'차이')+'의 원인은 ‘읽는 힘’이 아니라 그 뒤에 있습니다.','정작 점수가 새는 자리는 ‘읽는 힘’이 아니라 그다음 단계입니다.','읽어내는 힘은 이미 올라와 있는데, 점수는 그 뒤에서 빠지고 있습니다.','읽는 데까지는 왔는데, 정작 점수는 그 뒤 단계에서 묶여 있습니다.'],seed,3);
+    var leakSum=pickV(['<b>몰라서 잃는 점수보다, 잘 읽고도 정답으로 지켜 내지 못해 놓치는 점수가 더 큽니다.</b>','<b>모르는 문제에서 잃는 점수보다, 읽어 놓고도 정답으로 확정하지 못해 놓치는 점수가 더 큽니다.</b>','<b>점수는 몰라서가 아니라, 잘 읽고도 끝까지 지켜 내지 못하는 자리에서 새고 있습니다.</b>','<b>지금 새는 점수는 몰라서가 아니라, 읽어 놓고도 끝까지 정답으로 만들지 못해 놓치는 점수입니다.</b>'],seed,4);
+    var quoteSent=(quoteStr&&quoteKind==='diff')?(' 상담에서 '+nick+josaIGa(nick)+' 스스로 “'+e(quoteStr)+'”라고 한 것도 같은 지점입니다.'):'';
+    p2='<p style="margin:0 0 10px">'+leakOpen+' 조건 변별 '+CG+'점, 오답 메타인지 '+CM+'점으로, 읽어낸 것을 발문과 선지의 조건에 맞춰 정답으로 확정하고 틀린 이유를 되짚는 힘이 아직 약합니다. '+(mismatch?'사고 적용이 '+CS+'점으로 나온 것도 실제 정답률(모의고사 국어 '+mogo+'등급)과는 차이가 있어, ‘잘 읽는다’는 느낌을 실제 정답률로 검증하는 과정이 필요합니다. ':'')+leakSum+quoteSent+'</p>';
+  } else if(underrate){
+    p2='<p style="margin:0 0 10px">성적은 좋은데 진단이 전반적으로 낮게 나온 것은 국어를 못한다는 뜻이 아니라, <b>스스로의 실력을 실제보다 박하게 평가하고 있다</b>는 신호일 수 있습니다. 잘 해내면서도 확신을 갖지 못하는 것입니다. <b>(진단은 자기 응답 기반이라, 다음 상담에서 실제 실행 수준을 함께 확인하겠습니다.)</b></p>';
+  } else if(!contentTop.length){
+    var lowOpen=amp?('시험에 따라 점수의 진폭이 큰 편입니다. 좋은 날 나오는 점수는 도달할 수 있는 높이가 분명히 있다는 뜻이지만, 그 높이가 매번 유지되지 않고 있습니다. '):'';
+    p2='<p style="margin:0 0 10px">'+lowOpen+'아직은 어느 하나를 지렛대로 삼기보다, 국어를 읽어내는 기본기를 하나씩 갖춰야 하는 단계입니다. 가장 낮은 '+verify[0][0]+'('+verify[0][1]+'점)부터 시작해 순서대로 올리면 나머지도 함께 따라옵니다.</p>';
+  } else {
+    p2='<p style="margin:0 0 10px">실력 축들이 대체로 고르게 자리를 잡아 가고 있으나, '+w0[0]+' '+w0[1]+'점이 상대적으로 낮아 '+NEED[w0[0]]+'을 한 단계 더 다지면 성적이 안정됩니다.</p>';
+  }
+  var sPos=[], sNeg=[];
+  if(sEff!=null&&sEff>=3.3) sPos.push('해낼 수 있다는 자신감이 뚜렷한'); else if(sEff!=null&&sEff<=2.3) sNeg.push('스스로를 믿지 못해 자신감이 낮은');
+  if(typeof ssc.value==='number'&&ssc.value>=3.4) sPos.push('국어 자체에 대한 흥미가 높은'); else if(typeof ssc.value==='number'&&ssc.value<=2.2) sNeg.push('국어의 재미를 아직 잘 느끼지 못하는');
+  if(sGrowth!=null&&sGrowth>=3.5) sPos.push('노력하면 성적이 오른다는 믿음이 강한');
+  if(sEffort!=null&&sEffort<=2.3) sNeg.push('실제 학습에 들이는 노력이 아직 부족한');
+  var toP=function(a){return a.slice(0,2).map(function(x){return x+' 점';}).join('과 ');};
+  var sSent='';
+  if(sPos.length&&sNeg.length) sSent=toP(sPos)+'이 강점인데, 정작 '+sNeg[0]+' 점이 아쉽습니다.';
+  else if(sPos.length) sSent=toP(sPos)+'이 강점입니다.';
+  else if(sNeg.length) sSent=toP(sNeg)+'이 눈에 띕니다.';
+  if(sSent){
+    var sumLead=pickV(['여름 진단을 보면 ','여름 학습 성향 검사에서는 ','여름 진단에서는 '],seed,5);
+    var MGT={'밀착 관리형':'관리 면에서는 분량과 마감을 촘촘히 잡아 줄 때 가장 크게 반응하는 유형입니다.','자율형':'관리 면에서는 큰 방향만 함께 잡아 주면 스스로 속도를 내는 유형입니다.','혼합형':'관리 면에서는 큰 틀은 잡아 주되 세부는 맡길 때 잘 따라오는 유형입니다.'};
+    var mgtSent=smg?(' '+(MGT[e(smg.label)]||('관리 면에서는 <b>'+e(smg.label)+'</b>이 잘 맞아, 방향을 잡아 주면 빠르게 반응하는 유형입니다.'))):'';
+    p3='<p style="margin:0 0 10px">'+sumLead+sSent+((sEff!=null&&sEff<=2.3&&good)?' 좋은 성적을 내면서도 스스로를 낮게 평가하고 있는 것입니다.':'')+mgtSent+'</p>';
+  } else p3='';
+  if(solid){
+    var solidOpenPool=['지금 '+nick+'에게 필요한 것은 새로 실력을 쌓는 것이 아니라, 이미 잘하고 있는 것을 더 정교하게 다듬어 <b>흔들리지 않는 상위권으로 굳히는 것</b>입니다.','이 단계에서 '+nick+'에게 필요한 것은 새 무기가 아니라, 이미 가진 강점을 더 촘촘히 벼려 <b>흔들리지 않는 상위권으로 굳히는 일</b>입니다.','남은 과제는 실력을 더 쌓는 것이 아니라, 잘하고 있는 것을 정교하게 다듬어 <b>상위권을 고정하는 것</b>입니다.'];
+    p4='<p style="margin:0">'+pickV(solidOpenPool,seed,6)+' '+(weak?'상담에서 확인된 '+weak+'부터 메우면':NEED[w0[0]]+'을 조금 더 다지면')+', 컨디션이나 지문 난도에 상관없이 지금의 성적을 안정적으로 지켜 냅니다.'+willSent+'</p>';
+  } else {
+    var closeTail=mismatch?'잘 읽고도 못 지키던 점수가 모의고사에서도 내신처럼 나타나기 시작합니다':(gap?'잘 볼 때의 성적이 늘 그 자리에서 나오기 시작합니다':(contentTop.length?'잘 읽고도 지키지 못하던 점수가 지켜지기 시작합니다':'기본기가 하나씩 자리를 잡으며 나머지도 함께 올라가기 시작합니다'));
+    var finalLine=underrate?(' 이 확신이 붙는 순간, '+nick+josaIGa(nick)+' 이미 가진 실력이 성적으로 온전히 드러나기 시작합니다.'):(' 이 '+(verifyLow.length?'뒷단계가':'약점 축이')+' 채워지는 순간, '+closeTail+'.');
+    var rxCore=contentTop.length?('이미 갖춘 '+LEV[contentTop[0][0]]+'에 '+rxSteps.join('에 ')+'을 더해 이해를 실제 점수로 잇는 것'):('국어를 읽어내는 기본기를 '+rxChain+'의 순서로 하나씩 갖추는 것');
+    var rxOpenPool=['지금 '+nick+'에게 필요한 것은 새로 실력을 기르는 것이 아니라, '+rxCore+'입니다.','그래서 이번 방학의 방향은 문제 수를 늘리는 것이 아니라, '+rxCore+'입니다.','이제 남은 것은 실력을 새로 쌓는 일이 아니라, '+rxCore+'입니다.','지금 '+nick+'의 방학 과제는 실력을 새로 쌓는 것이 아니라, '+rxCore+'입니다.'];
+    p4='<p style="margin:0">'+pickV(rxOpenPool,seed,7)+(weak?' 상담에서 확인된 '+weak+'도 함께 메우면 좋습니다.':'')+finalLine+willSent+'</p>';
+  }
+  var pRev='';
+  if(parentAx){
+    var PK={'자료 장악':'장악','사고 적용':'적용','조건 변별':'변별','오답 메타인지':'메타'};
+    var cand=null;
+    SKILL.forEach(function(a){ var par=parentAx[PK[a]]; var stu=axv[a]; if(par==null||stu==null||isNaN(stu))return; if(par-stu>=20&&stu<65){ if(!cand||(par-stu)>cand.d) cand={a:a,par:par,stu:stu,d:par-stu}; } });
+    if(cand) pRev='<p style="margin:0 0 10px">'+pickV(['반대로 이는 상승 가능성이 크다는 뜻이기도 합니다.','바꿔 말하면 상승 여력이 그만큼 크다는 뜻입니다.','이 지점은 오히려 성적이 오를 여지가 크다는 신호이기도 합니다.'],seed,9)+' 학부모님은 '+nick+'의 '+cand.a+josaEul(cand.a)+' '+cand.par+'점으로, 학생이 스스로 매긴 '+cand.stu+'점보다 높게 보고 계십니다. 평소에는 충분히 해내는 모습을 보신 것으로, 그 힘이 아직 시험에서 재현되지 않는 것뿐입니다.</p>';
+  }
+  return [p1,p2,pRev,p3,p4].filter(Boolean).join('');
+}
+// 6축(성향 진단) 미참여 학생용 — 여름·대면·학부모 등 있는 데이터로 최대한 비벼 쓴다
+function genPartialClosing(t, summer, note){
+  var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});};
+  var nm=e(dispName(t.name)), nick=e(nickOf(dispName(t.name)));
+  var src=[];
+  if(summer) src.push('여름 학습 점검');
+  if(note) src.push('첫수업 대면 상담');
+  if(t.parent&&t.parent.length) src.push('학부모 관찰 진단');
+  var P=[];
+  var lead=nm+' 학생은 국어 학습 성향을 여섯 개 축으로 정밀하게 보는 진단에는 아직 참여하지 않았습니다. '+(src.length?('아래 내용은 '+src.join(', ')+'에서 확인된 정보를 바탕으로 정리한 것입니다.'):'현재까지 확보된 진단 정보가 없어, 성향 진단에 참여하면 구체적인 학습 방향을 정리해 드릴 수 있습니다.');
+  P.push('<p style="margin:0 0 10px">'+lead+'</p>');
+  if(summer){
+    var sj={}; try{ sj=JSON.parse(summer['분석_JSON']||'{}'); }catch(_e){}
+    var sc=sj.score||{}, mg=sj.mgmt||null;
+    var g=function(k){return typeof sc[k]==='number'?sc[k]:null;};
+    var pos=[], neg=[];
+    if(g('efficacy')!=null){ if(g('efficacy')>=3.3) pos.push('해낼 수 있다는 자신감'); else if(g('efficacy')<=2.3) neg.push('자신감'); }
+    if(g('value')!=null){ if(g('value')>=3.4) pos.push('국어에 대한 흥미'); else if(g('value')<=2.2) neg.push('국어에 대한 흥미'); }
+    if(g('growth')!=null && g('growth')>=3.5) pos.push('노력하면 성적이 오른다는 믿음');
+    if(g('effort')!=null && g('effort')<=2.3) neg.push('실제 학습에 들이는 노력');
+    if(g('care')!=null && g('care')<=2) neg.push('발문과 조건을 꼼꼼히 확인하는 태도');
+    var s2='';
+    if(pos.length){ var pstr=pos.slice(0,2).join('과 '); s2+='여름 진단에서는 '+pstr+josaIGa(pstr)+' 강점으로 나타났습니다. '; }
+    if(neg.length){ var nstr=neg.slice(0,2).join('과 '); s2+='다만 '+nstr+josaEun(nstr)+' 아직 높게 나타나지 않아, 이 부분을 함께 다듬을 필요가 있습니다. '; }
+    if(mg&&mg.label) s2+=nick+josaEun(nick)+' '+e(mg.label)+'으로, '+({'밀착 관리형':'분량과 마감을 촘촘히 정해 줄 때','자율형':'큰 방향만 함께 정하고 방법은 맡길 때','혼합형':'큰 틀은 잡아 주되 세부는 맡길 때'}[mg.label]||'적절한 관리가 더해질 때')+' 가장 잘 따라오는 유형입니다.';
+    if(s2) P.push('<p style="margin:0 0 10px">'+s2+'</p>');
+  }
+  if(note){
+    var weak=''; try{ var wm=(note||'').match(/취약[:：]\s*([^\n]+)/); if(wm) weak=wm[1].trim(); }catch(_e){}
+    var hard=''; try{ var hm=(note||'').match(/어려[운웠][^:：\n]*[:：]\s*([^\n]+)/); if(hm) hard=hm[1].trim(); }catch(_e){}
+    var s3='';
+    if(hard) s3+='대면 상담에서는 ‘'+e(hard)+'’ 점이 어려움으로 확인됐습니다. ';
+    if(weak) s3+='취약 영역으로는 '+e(weak)+josaIGa(weak.replace(/[^가-힣]+$/,'')||weak)+' 꼽혔습니다. ';
+    if(s3){ s3+='이 부분은 개념과 해석 기준을 함께 쌓아 두면 도움이 됩니다.'; P.push('<p style="margin:0 0 10px">'+s3+'</p>'); }
+  }
+  P.push('<p style="margin:0">'+nick+josaIGa(nick)+' 성향 진단(여섯 개 축)까지 마치면, 어느 능력을 지렛대로 삼고 무엇부터 세울지 더 정확히 짚어 드릴 수 있습니다. 남은 방학 동안 위에서 확인된 부분부터 함께 잡아 가겠습니다.</p>');
+  return P.join('');
+}
+function buildComprehensiveReport(t){
+  const e=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const V2RANK={'재원생 심층':3,'재원생 첫':2,'비재원생':1};
+  const v2m=(t.v2||[]).filter(r=>r['버전']!=='summer'&&r['페르소나']).sort((a,b)=>(V2RANK[b['버전']]||0)-(V2RANK[a['버전']]||0))[0];
+  const summer=(t.v2||[]).find(r=>r['버전']==='summer');
+  const AXC=[['자료 장악','자료장악'],['사고 적용','사고적용'],['조건 변별','조건변별'],['오답 메타인지','오답메타인지'],['시간 운영','시간운영'],['정서 회복','정서회복']];
+  const axes=v2m?AXC.map(([n,k])=>[n,+v2m[k]]).filter(x=>!isNaN(x[1])):[];
+  const sorted=[...axes].sort((a,b)=>b[1]-a[1]);
+  const S=sorted.slice(0,2), W=sorted.slice(-2).reverse();
+  const pd=v2m?(PERSONA_DESC[v2m['페르소나']]||''):'';
+  const rx=W.length?(AX_RX[W[0][0]]||''):'';
+  const _anyRow=v2m||summer||(t.v2&&t.v2[0])||null;
+  const school=(v2m&&v2m['학교'])||(summer&&summer['학교'])||(t.school)||(_anyRow&&_anyRow['학교'])||'', grade=(v2m&&v2m['학년'])||(summer&&summer['학년'])||(t.grade)||(_anyRow&&_anyRow['학년'])||'';
+  const RKEY=skey(t.name,school,grade);
+  const _savedEdit=getReportEditByKey(RKEY);
+  const _savedTs=(_savedEdit&&_savedEdit.ts)||0;
+  const today=new Date().toISOString().slice(0,10);
+  const NAVY='#1F3A5F', NAVY2='#2C4A6E';
+  const bc=v=> v>=75?'#1F3A5F':(v>=55?'#2C4A6E':(v>=40?'#5b82ab':'#c0492f'));
+  const chip=v=> v>=40?'#e7eef7':'#fbe7e2';
+  const axBars=axes.map(([n,v])=>`<div style="display:flex;align-items:center;gap:11px;margin:9px 0"><span style="width:230px;font-size:10pt;color:#1f2d3d"><b>${n}</b><span style="display:block;font-size:8.8pt;color:#5b6b7d;line-height:1.35;margin-top:2px;word-break:keep-all">${(AX_DESC[n]||'').replace('함정','<br>함정')}</span></span><span style="flex:1;height:12px;background:#e2e8f2;border-radius:7px;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(0,Math.min(100,v))}%;background:${bc(v)}"></span></span><span style="min-width:36px;text-align:center;font-weight:800;font-size:9.5pt;color:${bc(v)};background:${chip(v)};padding:2px 8px;border-radius:11px">${v}</span></div>`).join('');
+  let parentBlock='';
+  if(t.parent&&t.parent.length&&v2m){
+    let pj={}; try{pj=JSON.parse(t.parent[0]['응답_JSON']||'{}');}catch(_e){}
+    const pax=computeParentAxes(pj);
+    const CO={'자료 장악':'자료장악','사고 적용':'사고적용','조건 변별':'조건변별','오답 메타인지':'오답메타인지','시간 운영':'시간운영','정서 회복':'정서회복'};
+    const KK={'자료 장악':'장악','사고 적용':'적용','조건 변별':'변별','오답 메타인지':'메타','시간 운영':'시간','정서 회복':'정서'};
+    let rows='',cnt=0,gaps=[];
+    axes.forEach(([n])=>{ const stu=+v2m[CO[n]]; const par=pax[KK[n]]; if(isNaN(stu)||par==null) return; cnt++; const diff=stu-par; if(Math.abs(diff)>10) gaps.push([n,diff]); const dt=Math.abs(diff)<=10?'비슷':(diff>0?'학생이 더 높게':'학부모님이 더 높게'); rows+=`<tr><td style="padding:4px 8px;color:#333">${n}</td><td style="padding:4px 8px;text-align:center">${stu}</td><td style="padding:4px 8px;text-align:center">${par}</td><td style="padding:4px 8px;font-size:9.5pt;color:#666">${dt}</td></tr>`; });
+    if(cnt){ const intro=gaps.length?`자녀가 스스로 본 모습과 학부모님이 관찰하신 모습을 6개 축으로 나란히 비교했습니다. 대체로 비슷했고, 아래 축에서는 서로 보는 관점에 조금 차이가 있었습니다 — <b>${gaps.map(g=>g[0]+'('+(g[1]>0?'학생이 더 높게':'학부모님이 더 높게')+')').join(', ')}</b>.`:`자녀가 스스로 본 모습과 학부모님이 관찰하신 모습을 6개 축으로 나란히 비교했습니다. 전반적으로 두 분이 보시는 모습이 잘 맞았습니다.`; parentBlock=`<div class="sec"><div class="sec-t">§N§ 학생과 학부모 인식 비교</div><p class="p">${intro}</p><table class="tbl"><thead><tr><th style="text-align:left">축</th><th>학생</th><th>학부모</th><th style="text-align:left">비교</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
+  } else if(v2m){
+    const rows2=axes.map(([n,v])=>`<tr><td style="padding:4px 8px;color:#333">${n}</td><td style="padding:4px 8px;text-align:center">${v}</td><td style="padding:4px 8px;text-align:center;color:#a53d2a;font-weight:700">미응답</td><td style="padding:4px 8px;font-size:9.5pt;color:#aaa">—</td></tr>`).join('');
+    parentBlock=`<div class="sec"><div class="sec-t">§N§ 학생과 학부모 인식 비교</div><p class="p">자녀가 스스로 본 모습과 학부모님이 관찰하신 모습을 6개 축으로 나란히 비교하는 자리입니다. 아직 <b>학부모 관찰 진단이 완료되지 않아</b> 오른쪽 학부모 칸이 비어 있습니다.</p><table class="tbl"><thead><tr><th style="text-align:left">축</th><th>학생</th><th>학부모</th><th style="text-align:left">비교</th></tr></thead><tbody>${rows2}</tbody></table><div class="rx"><b>학부모 관찰 진단이 아직 완료되지 않았습니다.</b><br>학부모님께서 진단에 참여하시면, 자녀가 스스로를 보는 시선과 부모님이 보시는 시선을 나란히 비교한 결과가 이 자리에 채워집니다.</div></div>`;
+  }
+  const note=myeondamNote(t.name,t.grade);
+  const noteHtml=note?note.split('\n').map(ln=>{ln=ln.trim();return ln?`<div style="margin:3px 0">– ${e(ln)}</div>`:'';}).join(''):'';
+  const have=[];
+  if(v2m) have.push('재원생 첫 진단');
+  if(note) have.push('첫수업 대면 상담');
+  if(t.parent&&t.parent.length) have.push('학부모 관찰 진단');
+  const CNTW={2:'두 가지',3:'세 가지',4:'네 가지'};
+  const leadSummary=have.length>=2?`<b>${have.join(', ')}</b> ${CNTW[have.length]}를 종합했습니다`:(have.length===1?`<b>${have[0]}</b> 결과를 정리했습니다`:`진행된 진단 결과를 정리했습니다`);
+  const daemyeonBlock=note?`<div class="sec"><div class="sec-t">§N§ 첫수업 대면 상담</div><p class="p">첫 수업에서 진행한 1:1 대면 상담에서 관찰된 내용입니다.</p><div style="background:#eef3fa;border:1px solid #cfdcec;border-radius:8px;padding:11px 14px;margin-top:7px;font-size:9.8pt;color:#2a3b4d;line-height:1.55">${noteHtml}</div></div>`:'';
+  const summerBlock=summer?(function(){
+    var sj={}; try{ sj=JSON.parse(summer['분석_JSON']||'{}'); }catch(_e){}
+    var sc=sj.score||{}, mg=sj.mgmt||null;
+    var g=function(k){return typeof sc[k]==='number'?sc[k]:null;};
+    var nm2=e(dispName(t.name));
+    var MGNOTE={'밀착 관리형':'분량과 마감을 촘촘히 정해 주고 강하게 끌어 줄 때 가장 잘 따라옵니다. 매일의 숙제량과 방학 계획 같은 구체적인 목표를 부여해 줄 때 학습 의지가 높아집니다.','자율형':'스스로 정하는 여백이 있을 때 동기가 삽니다. 목표만 함께 정하고 방법은 맡기는 방식이 잘 맞습니다.','혼합형':'큰 틀은 잡아 주되 세부는 맡기는 방식이 맞습니다. 상황에 따라 관리 강도를 조절해 주면 좋습니다.'};
+    var mgSent=mg?(nm2+' 학생은 관리 강도 면에서 <b>'+e(mg.label)+'</b>으로 관찰됩니다. '+(MGNOTE[mg.label]||e(mg.note))):'';
+    var SIG=[
+      ['efficacy',2.3,3.3,'neg','스스로를 믿지 못해 자신감이 낮아 실제 실력을 저평가하고 있는','pos','어려워도 해낼 수 있다는 자신감이 뚜렷한'],
+      ['anx_eval',-1,3.3,'','','neg','시험 불안이 높아 아는 것도 시험장에서 흔들리기 쉬운'],
+      ['value',2.2,3.4,'neg','국어의 재미와 의미를 아직 잘 느끼지 못하는','pos','국어 자체에 대한 흥미가 높은'],
+      ['growth',2.3,3.5,'neg','노력의 효과를 아직 신뢰하지 못하는','pos','노력하면 성적이 오른다는 믿음이 강한'],
+      ['effort',2.3,-1,'neg','실제 학습에 들이는 노력이 부족한','',''],
+      ['meta',2.3,-1,'neg','틀린 것을 스스로 되짚는 습관이 약한','',''],
+      ['care',2.3,-1,'neg','발문과 조건을 꼼꼼히 확인하는 성실함이 부족한','','']
+    ];
+    var picks=[];
+    SIG.forEach(function(row){ var v=g(row[0]); if(v==null)return; var lo=row[1], hi=row[2];
+      if(lo>0 && v<=lo && row[4]) picks.push({v:row[3], c:row[4]});
+      else if(hi>0 && v>=hi && row[6]) picks.push({v:row[5], c:row[6]}); });
+    picks=picks.slice(0,2);
+    var sigSent='';
+    if(picks.length===1) sigSent='무엇보다 '+picks[0].c+' 점이 두드러집니다.';
+    else if(picks.length>=2){ var a=picks[0], b=picks[1]; var pos=(a.v==='pos')?a:((b.v==='pos')?b:null), neg=(a.v==='neg')?a:((b.v==='neg')?b:null);
+      if(pos&&neg) sigSent=pos.c+' 편이지만, 정작 '+neg.c+' 점이 눈에 띕니다.';
+      else if(a.v==='neg') sigSent=a.c+' 데다, '+b.c+' 점이 함께 보입니다.';
+      else sigSent=a.c+' 데다, '+b.c+' 점이 강점입니다.'; }
+    var autos=[['auto_A','문제가 막히면 힌트를 붙잡고 스스로 뚫어 보려 합니다'],['auto_B','문제가 막히면 해설을 먼저 찾는 편입니다'],['auto_C','문제가 막히면 덮고 넘어가는 편입니다']].map(function(x){return {t:x[1],v:g(x[0])};}).filter(function(x){return x.v!=null;});
+    autos.sort(function(a,b){return b.v-a.v;});
+    var stuck=(autos.length>=2 && (autos[0].v-autos[1].v)>=1.0)? (nm2+' 학생은 '+autos[0].t+'.') : '';
+    var body='';
+    if(mgSent) body+='<p class="p" style="margin-top:8px">'+mgSent+'</p>';
+    if(sigSent||stuck) body+='<p class="p" style="margin-top:6px">'+[sigSent,stuck].filter(Boolean).join(' ')+'</p>';
+    return '<div class="sec"><div class="sec-t">§N§ 여름방학 학습 진단</div>'+body+'</div>';
+  })():'';
+  let parentAx=null; if(t.parent&&t.parent.length){ try{ parentAx=computeParentAxes(JSON.parse(t.parent[0]['응답_JSON']||'{}')); }catch(_e){} }
+  const closing=DEEP_CLOSING[t.name]?DEEP_CLOSING[t.name]:((v2m&&S.length&&W.length)?genDeepClosing(t,axes,S,W,v2m['페르소나'],note,summer,parentAx):genPartialClosing(t,summer,note));
+  const axisBlock=v2m?`<div class="sec"><div class="sec-t">§N§ 학습 성향과 6개 축</div><div class="persona"><b>유형: ${e(v2m['페르소나'])}</b> — ${pd}</div>${axBars}<div class="sw"><div class="box good"><div class="h">강점</div>${S.map(x=>x[0]+' '+x[1]).join(', ')}</div><div class="box warn"><div class="h">보완</div>${W.map(x=>x[0]+' '+x[1]).join(', ')}</div></div>${rx?`<div class="rx"><b>가장 먼저 잡을 지점 — ${W[0][0]}</b><br>${rx}</div>`:''}</div>`:'';
+  const closingBlock=`<div class="sec"><div class="sec-t">§N§ 가경T 종합 소견</div><div class="closing">${closing}</div></div>`;
+  // 미응답 진단 영역은 생략하지 않고 '참여하지 않았습니다' 안내로 대체
+  const _miss=(ti,msg)=>`<div class="sec"><div class="sec-t">§N§ ${ti}</div><p class="p" style="color:#93a0b0">${msg}</p></div>`;
+  const axisBlockF   = axisBlock   || _miss('학습 성향과 6개 축','학생이 성향 진단(6개 축)에 참여하지 않아 이 영역은 분석할 수 없습니다.');
+  const parentBlockF = parentBlock || _miss('학생과 학부모 인식 비교', (t.parent&&t.parent.length)?'학생 성향 진단 응답이 없어 학부모 관찰과 나란히 비교할 수 없습니다.':'학부모 인식 진단에 응답이 없습니다.');
+  const daemyeonBlockF = daemyeonBlock || _miss('첫수업 대면 상담','대면 상담 기록이 없습니다.');
+  const summerBlockF = summerBlock || _miss('여름방학 학습 진단','학생이 여름방학 학습 진단에 참여하지 않았습니다.');
+  const _CIRC=['①','②','③','④','⑤','⑥','⑦'];
+  let _sn=0;
+  const sectionsHtml=[axisBlockF,parentBlockF,daemyeonBlockF,closingBlock].map(function(h){return h?h.replace('§N§',_CIRC[_sn++]):'';}).join('');
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${e(dispName(t.name))} 종합 통신문 — 가경T</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>@page{size:A4;margin:15mm 15mm 12mm}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;color-adjust:exact;print-color-adjust:exact}
+body{font-family:Pretendard,-apple-system,sans-serif;color:#242424;font-size:10.5pt;line-height:1.62;background:#fff}
+.wrap{max-width:182mm;margin:0 auto;padding:2mm 0}
+.hdr{background:linear-gradient(120deg,${NAVY} 0%,${NAVY2} 100%);color:#fff;border-radius:12px;padding:17px 22px;margin-bottom:16px}
+.brand{font-size:9pt;letter-spacing:.14em;color:#c2d4ec;font-weight:700}
+.title{font-family:'Nanum Myeongjo',serif;font-size:19pt;font-weight:800;color:#fff;margin:5px 0 4px}
+.meta{font-size:9.5pt;color:#c7d6ea}
+.lead{background:#eaf0f8;border-left:4px solid ${NAVY2};padding:12px 16px;border-radius:0 8px 8px 0;font-size:10.3pt;color:#2a3b4d;margin-bottom:16px;line-height:1.68}
+.lead b{color:${NAVY}}
+.sec{margin-bottom:14px}.sec-t{font-family:'Nanum Myeongjo',serif;font-size:12.5pt;font-weight:800;color:${NAVY};background:#e7eef7;border-left:5px solid ${NAVY2};padding:6px 13px;border-radius:0 6px 6px 0;margin-bottom:9px}
+.p{font-size:10.5pt;color:#333;line-height:1.7}
+.persona{background:#eef3fa;border:1px solid #cfdcec;border-radius:9px;padding:12px 15px;margin-bottom:11px;color:#2a3b4d}.persona b{color:${NAVY}}
+.sw{display:flex;gap:12px;margin-top:10px;font-size:10pt}.sw .box{flex:1;border-radius:9px;padding:10px 13px}.sw .good{background:#e9f1fb;border:1px solid #caddf3}.sw .good .h{color:${NAVY}}.sw .warn{background:#fdefe9;border:1px solid #f2cebf}.sw .warn .h{color:#a53d2a}.sw .h{font-weight:800;font-size:9.5pt;margin-bottom:3px}
+.rx{background:#fdeee9;border:1px solid #e6b8ab;border-radius:9px;padding:11px 15px;margin-top:10px;font-size:10pt;color:#5a3a33}.rx b{color:#a53d2a}
+.closing{background:linear-gradient(120deg,${NAVY} 0%,${NAVY2} 100%);color:#fff;border-radius:11px;padding:16px 20px;line-height:1.75;font-size:10.5pt}.closing b{color:#bcd6ff}
+.tbl{width:100%;border-collapse:collapse;margin-top:9px;font-size:10pt;border-radius:8px;overflow:hidden}.tbl thead th{background:${NAVY};color:#fff;padding:7px 9px;font-weight:700}.tbl tbody td{border-bottom:1px solid #e3e9f1}.tbl tbody tr:nth-child(even){background:#f4f7fb}
+.foot{margin-top:16px;padding-top:11px;border-top:1px dashed #c3ccd8;font-size:9pt;color:#8a94a0;line-height:1.6}
+.noprint{margin-top:22px;text-align:center}.noprint button{background:${NAVY};color:#fff;border:0;border-radius:8px;padding:11px 26px;font-size:11pt;font-weight:700;cursor:pointer;font-family:inherit}
+.edithint{background:#eef2f7;border:1px solid #cdd8e6;border-radius:8px;padding:8px 13px;font-size:9.5pt;color:#33475f;margin-bottom:12px}.doc[contenteditable]{outline:none}.doc[contenteditable]:focus-within{outline:none}
+@media print{.noprint,.edithint{display:none}
+  .sec,.lead,.persona,.sw,.rx,.tbl,.closing{break-inside:avoid;page-break-inside:avoid}
+  .sec-t,.hdr{break-after:avoid;page-break-after:avoid}
+  .tbl tr,.tbl thead{break-inside:avoid;page-break-inside:avoid}
+  .tbl thead{display:table-header-group}
+  .closing p{break-inside:avoid;page-break-inside:avoid;orphans:2;widows:2}
+  .p{orphans:2;widows:2}}</style></head><body><div class="wrap">
+<div id="_sb"></div>
+<div class="edithint noprint">✏️ 아무 문장이나 클릭해 직접 고칠 수 있어요. &nbsp;&nbsp;💾 <b>고친 뒤 아래 ‘편집 저장’</b>을 누르면 다음에 열어도 유지됩니다. &nbsp;&nbsp;🖨 인쇄·PDF 저장 시 ‘배경 그래픽’을 꼭 켜세요.</div>
+<div class="doc" contenteditable="true">
+<div class="hdr"><div class="brand">김가경 국어 연구소 학습 성향 종합 통신문</div>
+<div class="title">${e(dispName(t.name))} 학생 학습 성향 종합</div>
+<div class="meta">${e(school)} ${e(grade)}, 발행 ${today}, 김가경 국어 연구소</div></div>
+<div class="lead">안녕하세요, 학부모님. 이번 학기 <b>${e(dispName(t.name))}</b> 학생의 ${leadSummary}. 아래는 그 결과를 한 장으로 정리한 소견입니다.</div>
+${sectionsHtml}
+<div class="foot">본 통신문은 국어를 대하는 성향과 습관, 태도의 프로필이며 학생의 능력에 대한 평가가 아닙니다. 진행된 진단과 상담 결과를 종합해 김가경 국어 연구소가 작성했습니다. 물론 학생과 학부모님께서 응답한 결과를 바탕으로 아이에 대해서 알아보고자 노력한 결과물이므로, 아이의 모습과 100% 일치하지 않을 수는 있으니 그 부분 역시 참고 부탁드리겠습니다. 만약 다른 모습이 관찰된다면 그 역시 전달해주시면 빠른 교정으로 아이에 대해 더 깊이 알 수 있는 기회가 되므로 적극적으로 연락주시면 좋습니다.</div>
+</div>
+<div class="noprint"><button onclick="_saveEdit()">💾 편집 저장</button> <button onclick="_revertEdit()" style="background:#8a94a0">↩ 원본으로</button> <button onclick="window.print()">🖨 인쇄 / PDF 저장</button></div>
+</div>
+<script>
+var _RKEY=${JSON.stringify(RKEY)}, _SAVED=${JSON.stringify((_savedEdit&&_savedEdit.html)||'').replace(/<\//g,'<\\/')}, _TS=${_savedTs};
+if(_SAVED){ try{ document.querySelector('.doc').innerHTML=_SAVED; var _b=document.getElementById('_sb'); if(_b){ _b.className='edithint noprint'; _b.style.cssText='background:#e7f6ec;border:1px solid #b6dfc4;color:#1f6b3b'; _b.innerHTML='💾 저장해 둔 편집본을 불러왔습니다'+(_TS?' ('+new Date(_TS).toLocaleString('ko-KR')+' 저장)':'')+'. 계속 고치고 다시 저장하거나, 아래 ‘↩ 원본으로’로 초기화할 수 있어요.'; } }catch(e){} }
+function _toast(m){ var d=document.createElement('div'); d.textContent=m; d.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1F3A5F;color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,.25)'; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2800); }
+function _saveEdit(){ try{ if(!(window.opener&&!window.opener.closed&&window.opener.saveReportEdit)){ _toast('저장 실패: 대시보드 창을 닫지 마세요.'); return; } _toast('저장 중…'); Promise.resolve(window.opener.saveReportEdit(_RKEY, document.querySelector('.doc').innerHTML)).then(function(res){ res=res||{}; if(res.server){ _toast('✅ 서버에 저장됐습니다. 어느 기기에서 열어도 이 편집본이 보여요.'); } else if(res.ok){ _toast(res.notReady? '이 기기에 저장했어요(서버 저장은 백엔드 배포 후 자동 전환).' : '이 기기에 저장했어요. 서버 전송 실패 — 인터넷 확인 후 다시 저장하면 서버로 올라갑니다.'); } else { _toast('저장 실패(용량 초과).'); } }).catch(function(){ _toast('저장 실패'); }); }catch(e){ _toast('저장 실패'); } }
+function _revertEdit(){ if(confirm('저장한 편집을 지우고 자동 생성 원본으로 되돌릴까요?')){ try{ if(window.opener&&window.opener.clearReportEdit) window.opener.clearReportEdit(_RKEY); }catch(e){} _toast('원본으로 초기화했습니다. 학생을 다시 열어 주세요.'); } }
+<\/script>
+</body></html>`;
+}
+
+function openStudentProfile(key){
+  const t=STUDENT_INDEX[key]; if(!t) return;
+  const e=v=>String(v==null?'':v).replace(/</g,'&lt;');
+  const enc=encodeURIComponent(t.name);
+  const d=synthDefine(t);
+  let h=`<div class="sp-def">${d.txt}</div>`;
+  // \uc885\ud569 \ud1b5\uc2e0\ubb38 \uc778\uc1c4 \u2014 \ubd80\ubd84 \uc751\ub2f5\uc790\ub3c4 \ud56d\uc0c1 \uc0dd\uc131 \uac00\ub2a5(\ubbf8\ucc38\uc5ec \uc601\uc5ed\uc740 '\ucc38\uc5ec\ud558\uc9c0 \uc54a\uc74c'\uc73c\ub85c \ud45c\uae30)
+  const _dg=[['\uc131\ud5a5 6\ucd95',(t.v2||[]).some(r=>r['\ubc84\uc804']!=='summer'&&r['\ud398\ub974\uc18c\ub098'])],['\uc5ec\ub984',(t.v2||[]).some(r=>r['\ubc84\uc804']==='summer')],['\ud559\ubd80\ubaa8',!!(t.parent&&t.parent.length)],['\ub300\uba74',hasMyeondam(t.name,t.grade)||!!myeondamNote(t.name,t.grade)]];
+  const _missDg=_dg.filter(x=>!x[1]).map(x=>x[0]);
+  const _btnCap=_missDg.length?`<div style="font-size:11px;color:#8a97a6;margin:-9px 0 14px;text-align:center;line-height:1.4">\ubbf8\ucc38\uc5ec: ${_missDg.join(', ')} \u2192 \ud1b5\uc2e0\ubb38\uc5d0 '\ucc38\uc5ec\ud558\uc9c0 \uc54a\uc74c'\uc73c\ub85c \ud45c\uae30\ub429\ub2c8\ub2e4</div>`:'';
+  h=`<button onclick="printComprehensive('${key.replace(/'/g,'')}')" style="width:100%;background:linear-gradient(135deg,#1F3A5F,#2C4A6E);color:#fff;border:0;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:${_missDg.length?'6px':'14px'};font-family:inherit">\ud83d\udcc4 \uc885\ud569 \ud1b5\uc2e0\ubb38 \uc778\uc1c4</button>`+_btnCap+h;
+  if(d.risks.length) h+=`<div class="sp-risk"><b>주의 신호</b> · ${d.risks.map(e).join(' / ')}</div>`;
+  h+=synthInterpretBlock(t);
+  h+=`<div class="sp-h4">응시한 진단</div>`;
+  const V2KO={'비재원생':'비재원생 진단','재원생 첫':'재원생 첫 진단','재원생 심층':'재원생 심층 진단','summer':'여름 학습 점검'};
+  let rows='';
+  t.v2.forEach(r=>{
+    const summer=r['버전']==='summer';
+    const ax=summer?'':`<div class="sp-axmini">${[['자료장악','장악'],['사고적용','적용'],['조건변별','변별'],['오답메타인지','메타'],['시간운영','시간'],['정서회복','정서']].map(([k,l])=>typeof r[k]==='number'?`<span>${l} ${r[k]}</span>`:'').join('')}</div>`;
+    rows+=`<div class="sp-diag"><div><div class="t">${V2KO[r['버전']]||r['버전']}</div><div class="st">${summer?'응시 완료':(e(r['페르소나'])||'—')}${(+r['고위험수']>0)?` · 고위험 ${r['고위험수']}`:''}</div>${ax}</div><a href="result-viewer.html?v2Name=${enc}&report=teacher" target="_blank">강사용 확인</a></div>`;
+  });
+  t.sp.forEach(r=>{ rows+=`<div class="sp-diag"><div><div class="t">특별판 진단</div><div class="st">${e(r['판정'])||'—'}${r['위험신호']?' · '+e(r['위험신호']):''}</div></div><a href="result-viewer.html?name=${enc}" target="_blank">결과지</a></div>`; });
+  t.mi.forEach(r=>{ rows+=`<div class="sp-diag"><div><div class="t">거울 진단</div><div class="st">${e(r['역할'])==='parent'?'학부모 응답':'학생 응답'} · 가족코드 ${e(r['가족코드'])}</div></div><a href="result-viewer.html?mirrorCode=${encodeURIComponent(r['가족코드'])}" target="_blank">결과지</a></div>`; });
+  t.gen.forEach(r=>{ rows+=`<div class="sp-diag"><div><div class="t">종합 진단(8축)</div><div class="st">${[e(r['4분면 유형']),e(r['16유형 이름'])].filter(Boolean).join(', ')||'—'}</div></div><a href="result-viewer.html?generalName=${enc}" target="_blank">결과지</a></div>`; });
+  t.parent.forEach(r=>{ rows+=`<div class="sp-diag"><div><div class="t">학부모 관찰</div><div class="st">학부모가 자녀를 관찰해 응답 (${e(r['제출시각']).slice(0,10)})</div></div><span style="font-size:12px;color:#6EE7D6;font-weight:600">아래 상세 ↓</span></div>`; });
+  h+=rows||'<div style="color:var(--ink-muted);font-size:13px">기록 없음</div>';
+  if(t.parent&&t.parent.length){
+    let pj={}; try{ pj=JSON.parse(t.parent[0]['응답_JSON']||'{}'); }catch(_e){}
+    // 6축 나란히 (학생 자기평가 vs 부모 관찰)
+    const sv=(t.v2||[]).filter(r=>r['버전']!=='summer').sort((a,b)=>String(b['제출시각']||'').localeCompare(String(a['제출시각']||'')))[0];
+    const pax=computeParentAxes(pj);
+    if(sv){ const CO={'자료 장악':'자료장악','사고 적용':'사고적용','조건 변별':'조건변별','오답 메타인지':'오답메타인지','시간 운영':'시간운영','정서 회복':'정서회복'}; const KK={'자료 장악':'장악','사고 적용':'적용','조건 변별':'변별','오답 메타인지':'메타','시간 운영':'시간','정서 회복':'정서'};
+      let cr=''; Object.keys(CO).forEach(nm=>{ const stu=+sv[CO[nm]]; const par=pax[KK[nm]]; if(isNaN(stu)||par==null) return; const diff=stu-par; const dc=diff>=8?'hi':(diff<=-8?'lo':''); const dt=diff>=8?`학생 +${diff}`:(diff<=-8?`부모 +${-diff}`:'≈'); const w=v=>Math.max(0,Math.min(100,v)); cr+=`<div class="sp-cmp-row"><span class="sp-cmp-ax">${nm}<span class="sub">${AX_DESC[nm]||''}</span></span><span class="sp-cmp-side"><span class="sp-cmp-bar"><span class="sp-cmp-fill stu" style="width:${w(stu)}%"></span></span><span class="sp-cmp-val">${stu}</span></span><span class="sp-cmp-side"><span class="sp-cmp-bar"><span class="sp-cmp-fill par" style="width:${w(par)}%"></span></span><span class="sp-cmp-val">${par}</span></span><span class="sp-cmp-diff ${dc}">${dt}</span></div>`; });
+      if(cr) h+=`<div class="sp-h4" style="margin-top:22px">학생 자기응답 ↔ 학부모 관찰 <span style="font-weight:400;color:var(--ink-muted);font-size:12px">— 6축 나란히 (높을수록 강함)</span></div><div class="sp-cmp"><div class="sp-cmp-head"><span>축</span><span class="s2">학생 (자기)</span><span class="s3">부모 (관찰)</span><span style="text-align:right">차이</span></div>${cr}</div>`;
+    }
+    const items=Object.keys(PARENT_Q).map(id=>{ const v=pj[id]; if(v==null) return ''; const Q=PARENT_Q[id]; const ans=(v==='unknown')?'<i style="color:var(--ink-faint)">잘 모르겠음</i>':e(Q.o[v-1]||'—'); return `<div class="sp-pa"><div class="sp-pa-q">${e(Q.q)}</div><div class="sp-pa-a">${ans}</div></div>`; }).filter(Boolean).join('');
+    if(items) h+=`<div class="sp-h4" style="margin-top:20px">학부모 관찰 응답 (원문)</div>${items}`;
+  }
+  document.getElementById('modal-title').textContent=`${t.name} — 학생 종합`;
+  document.getElementById('modal-body').innerHTML=h;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p => {
+    p.classList.toggle('active', p.id === `tab-${tab}`);
+  });
+  const td = document.getElementById('tab-desc'); if (td) td.textContent = TAB_DESC[tab] || '';
+  if (tab === 'special' && !specialChartsRendered) {
+    loadSpecialData();
+  }
+  if (tab === 'oreum' && !oreumRendered) {
+    loadOreumData();
+  }
+  if (tab === 'mirror' && !mirrorChartsRendered) {
+    loadMirrorData();
+  }
+  if (tab === 'v2' && !v2Rendered) {
+    loadV2Data();
+  }
+  if (tab === 'general') { loadStudentDirectory(); }
+}
+
+// ═══════════ v2 진단 (비재원생/재원생) ═══════════
+let v2List = [];
+let v2Ana = null;
+let v2Rendered = false;
+
+async function loadV2Data() {
+  const key = localStorage.getItem(STORAGE_KEY);
+  if (!key) return;
+  try {
+    const lr = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=v2List`);
+    v2List = await lr.json();
+    if (!Array.isArray(v2List)) v2List = [];
+    v2List = v2List.filter(notSuneung);
+    const ar = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=v2Analysis`);
+    v2Ana = await ar.json();
+    document.getElementById('tab-count-v2').textContent = v2List.length;
+    renderV2Dashboard();
+    renderV2Table();
+    v2Rendered = true;
+  } catch (err) {
+    console.error('v2 데이터 로드 실패:', err);
+    document.getElementById('v2-stat-grid').innerHTML =
+      `<div class="stat-card" style="grid-column:1/-1;color:var(--crimson)">데이터 로드 실패: ${err.message} (Apps Script에 v2 배포 필요)</div>`;
+  }
+}
+
+const V2_VER_LABEL = { brief:'비재원생', standard:'재원생 첫', precision:'재원생 심층', summer:'여름 점검' };
+function v2NeedsAttention(r){
+  const stars = +r['고위험수'] || 0;
+  if (r['버전'] === 'summer') return stars >= 1;
+  return stars >= 3;
+}
+function renderV2Dashboard() {
+  const a = v2Ana || {};
+  const list = v2List || [];
+  const total = a.totalCount || list.length || 0;
+  const now = Date.now(), WK = 7*24*3600*1000;
+  const weekNew = list.filter(r => { const t = Date.parse(r['제출시각']); return t && (now - t) <= WK; }).length;
+  const attn = list.filter(v2NeedsAttention).length;
+  const wb = document.getElementById('v2-week-badge');
+  if (wb) wb.textContent = weekNew ? `이번 주 ${weekNew}명 신규` : '';
+  const pc = a.personaCounts || {};
+  const entries = Object.entries(pc).sort((x,y)=>y[1]-x[1]);
+  const max = entries.length ? entries[0][1] : 1;
+  const bars = entries.map(([k,v]) => `<div class="v2-pbar"><span class="v2-pbar-l">${k}</span><span class="v2-pbar-t"><span class="v2-pbar-f" style="width:${Math.round(v/max*100)}%"></span></span><span class="v2-pbar-n">${v}</span></div>`).join('') || '<span style="color:var(--ink-muted)">아직 없음</span>';
+  document.getElementById('v2-stat-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">총 응답</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">이번 주 신규</div><div class="stat-value">${weekNew}</div></div>
+    <div class="stat-card"><div class="stat-label">주의 학생</div><div class="stat-value" style="color:${attn?'var(--crimson)':'inherit'}">${attn}</div></div>
+    <div class="stat-card" style="grid-column:1/-1"><div class="stat-label">페르소나 분포</div><div class="v2-pbars">${bars}</div></div>`;
+}
+
+function renderV2Table() {
+  const q = (document.getElementById('v2-search').value || '').trim();
+  const vf = (document.getElementById('v2-ver-filter') || {}).value || '';
+  const _pk = r => (r['이름']||'')+'|'+(r['학교']||'')+'|'+(r['학년']||'');
+  const _pset = {}; (v2List||[]).forEach(r=>{ if(r['버전']==='학부모관찰') _pset[_pk(r)]=1; });
+  let rows = (v2List || []).filter(r => r['버전'] !== '학부모관찰');
+  rows.sort((a,b) => (Date.parse(b['제출시각'])||0) - (Date.parse(a['제출시각'])||0));
+  if (vf) rows = rows.filter(r => r['버전'] === vf);
+  if (q) rows = rows.filter(r => (r['이름']||'').includes(q) || (r['학교']||'').includes(q));
+  const wrap = document.getElementById('v2-table-wrap');
+  const empty = document.getElementById('v2-empty');
+  if (!rows.length) { wrap.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  const now = Date.now(), WK = 7*24*3600*1000;
+  let h = `<table class="data-table"><thead><tr><th>응답일</th><th>이름</th><th>학교／학년</th><th>버전</th><th>판정</th><th>신호</th><th></th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const t = Date.parse(r['제출시각']);
+    const dt = r['제출시각'] ? String(r['제출시각']).slice(0,10) : '';
+    const isNew = t && (now - t) <= WK;
+    const nm = (r['이름']||'').replace(/'/g,'');
+    const ver = r['버전'] || '';
+    const verLabel = V2_VER_LABEL[ver] || ver;
+    const stars = +r['고위험수'] || 0, chak = +r['착각수'] || 0;
+    let sig = '<span class="v2-none">—</span>';
+    if (ver === 'summer') sig = stars ? '<span class="v2-flag warn">신뢰도 주의</span>' : '<span class="v2-ok">양호</span>';
+    else { const pp=[]; if(stars) pp.push(`고위험 ${stars}`); if(chak) pp.push(`착각 ${chak}`); if(pp.length) sig = `<span class="v2-flag${stars>=3?' warn':''}">${pp.join(', ')}</span>`; }
+    h += `<tr style="cursor:pointer" onclick="openV2Result('${nm}')">`
+      + `<td style="white-space:nowrap">${isNew?'<span class="v2-newdot" title="이번 주 신규"></span>':''}${dt}</td>`
+      + `<td><strong>${r['이름']||''}</strong></td>`
+      + `<td>${r['학교']||''} ${r['학년']||''}</td>`
+      + `<td><span class="v2-verpill${ver==='summer'?' summer':''}">${verLabel}</span></td>`
+      + `<td><strong>${r['페르소나']||''}</strong>${_pset[_pk(r)]?' <span class="v2-flag" style="background:rgba(170,120,235,.18);color:#c79bf0">부모관찰</span>':''}</td>`
+      + `<td>${sig}</td>`
+      + `<td><span class="v2-open">열기 →</span></td></tr>`;
+  });
+  h += `</tbody></table>`;
+  wrap.innerHTML = h;
+}
+function openV2Result(name){
+  if(!name) return;
+  window.open('result-viewer.html?v2Name=' + encodeURIComponent(name), '_blank');
+}
+
+// ═══════════ 오름 특별판 (군포 6개교 학교추천) ═══════════
+let oreumList = [];
+let oreumRendered = false;
+async function loadOreumData(){
+  const key = localStorage.getItem(STORAGE_KEY);
+  if(!key) return;
+  const box = document.getElementById('oreum-table-box');
+  try{
+    const r = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=oreumList`);
+    oreumList = await r.json();
+    if(!Array.isArray(oreumList)) oreumList = [];
+    const c = document.getElementById('tab-count-oreum'); if(c) c.textContent = oreumList.length;
+    renderOreumTable();
+    oreumRendered = true;
+  }catch(err){
+    console.error('오름 데이터 로드 실패:', err);
+    if(box) box.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--crimson)">데이터 로드 실패: ${err.message}<br><span style="color:var(--ink-muted);font-size:13px">Apps Script에 오름 저장·조회(oreumSave / oreumList) 배포가 필요합니다.</span></div>`;
+  }
+}
+function renderOreumTable(){
+  const box = document.getElementById('oreum-table-box');
+  if(!box) return;
+  if(!oreumList.length){
+    box.innerHTML = `<div style="text-align:center;padding:48px 20px;color:var(--ink-muted)"><h3 style="margin:0 0 6px;color:var(--ink-soft)">오름 특별판 응답이 아직 없습니다</h3><p style="margin:0;font-size:13px">학생·학부모가 응답하면 여기에 실시간으로 쌓입니다. (백엔드 oreumSave / oreumList 배포 후부터 집계)</p></div>`;
+    return;
+  }
+  const e = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const fmt = t => { try{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }catch(_){ return ''; } };
+  const bon = b => b==='A'?'성실형':b==='B'?'감각형':'—';
+  const rec = r => String(r['저준비도'])==='Y' ? '<span style="color:var(--gold)">준비도 낮음 · 학교 보류</span>' : (r['추천1'] ? `<strong>${e(r['추천1'])}</strong> <span style="color:var(--ink-muted)">${e(r['추천1적합도'])}%</span>` : '—');
+  const body = oreumList.map(r => `<tr>
+    <td>${fmt(r['제출시각'])}</td>
+    <td>${e(r['응답자'])==='parent'?'학부모':'학생'}</td>
+    <td><strong>${e(r['이름'])}</strong></td>
+    <td>${e(r['학교'])}</td>
+    <td>${e(r['학년'])}</td>
+    <td>${bon(r['본형'])}</td>
+    <td>${rec(r)}</td>
+    <td>${e(r['준비도'])}</td>
+    <td>${warnPill(r['위험신호'])}</td>
+    <td>${e(r['학부모연락처'])}</td>
+  </tr>`).join('');
+  box.innerHTML = `<table class="data-table"><thead><tr>
+    <th>시각</th><th>응답자</th><th>이름</th><th>학교</th><th>학년</th><th>본형</th><th>추천 학교</th><th>준비도</th><th>위험신호</th><th>학부모 연락처</th>
+  </tr></thead><tbody>${body}</tbody></table>`;
+}
+
+async function loadSpecialData() {
+  const key = localStorage.getItem(STORAGE_KEY);
+  if (!key) return;
+
+  try {
+    // 1. 목록
+    const listResp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=specialList`);
+    specialList = await listResp.json();
+
+    // 2. 분석
+    const anaResp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=specialAnalysis`);
+    specialAnalysisData = await anaResp.json();
+
+    // 탭 카운트 업데이트
+    document.getElementById('tab-count-special').textContent = specialList.length;
+
+    renderSpecialDashboard();
+    specialChartsRendered = true;
+  } catch (err) {
+    console.error('특별판 데이터 로드 실패:', err);
+    document.getElementById('special-stat-grid').innerHTML =
+      `<div class="stat-card" style="grid-column:1/-1;color:var(--crimson)">데이터 로드 실패: ${err.message}</div>`;
+  }
+}
+
+function renderSpecialDashboard() {
+  if (!specialAnalysisData) return;
+  const a = specialAnalysisData;
+
+  // 통계 카드
+  const totalParents = a.parentCount || 0;
+  const totalStudents = a.studentCount || 0;
+  const total = a.totalCount || 0;
+  const highRiskCount = (a.highRiskStudents || []).length;
+
+  document.getElementById('special-stat-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">총 응답</div>
+      <div class="stat-value">${total}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">학부모 응답</div>
+      <div class="stat-value">${totalParents}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">학생 응답</div>
+      <div class="stat-value">${totalStudents}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">위험 신호 강한 학생</div>
+      <div class="stat-value" style="color:var(--crimson)">${highRiskCount}</div>
+    </div>
+  `;
+
+  // 4축 평균 차트
+  renderSpecialAxisChart(a.axisAvg || {});
+  // 판정 분포 차트
+  renderSpecialVerdictChart(a.verdictCounts || {});
+  // 진로 계열 분포 차트
+  renderSpecialTrackChart(a.trackCounts || {});
+  // 관심 학교 분포 차트
+  renderSpecialInterestChart(a.interestCounts || {});
+  // 위험 신호 학생 명단
+  renderSpecialRiskStudents(a.highRiskStudents || []);
+  // 응답자 명단 테이블
+  renderSpecialTable();
+
+  // 검색·필터 이벤트
+  document.getElementById('special-search-input').addEventListener('input', renderSpecialTable);
+  document.getElementById('special-filter-role').addEventListener('change', renderSpecialTable);
+}
+
+function renderSpecialAxisChart(axisAvg) {
+  const ctx = document.getElementById('special-chart-axis');
+  if (!ctx) return;
+  destroyChart('special-chart-axis');
+  const labels = ['자료 장악', '사고 적용', '조건 변별', '위험 신호', '생활'];
+  const keys = ['자료장악', '사고적용', '조건변별', '위험신호', '생활'];
+  const values = keys.map(k => axisAvg[k] || 0);
+  const colors = ['#2DD4BF', '#2DD4BF', '#2DD4BF', '#d4533b', '#9b8e6e'];
+
+  charts['special-chart-axis'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { max: 100, ticks: { color: '#9a9a9a' }, grid: { color: '#333' } },
+        y: { ticks: { color: '#e8e6df' }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderSpecialVerdictChart(verdictCounts) {
+  const ctx = document.getElementById('special-chart-verdict');
+  if (!ctx) return;
+  destroyChart('special-chart-verdict');
+  const entries = Object.entries(verdictCounts).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) { ctx.parentElement.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;padding:20px;text-align:center">응답 없음</p>'; return; }
+  const labels = entries.map(e => e[0]);
+  const data = entries.map(e => e[1]);
+  const colors = ['#2DD4BF', '#a89240', '#867135', '#645129', '#42321d'];
+
+  charts['special-chart-verdict'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderColor: '#1a1a1a', borderWidth: 2 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#e8e6df', font: { size: 11 } } } },
+    },
+  });
+}
+
+function renderSpecialTrackChart(trackCounts) {
+  const ctx = document.getElementById('special-chart-track');
+  if (!ctx) return;
+  destroyChart('special-chart-track');
+  const entries = Object.entries(trackCounts).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) { ctx.parentElement.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;padding:20px;text-align:center">응답 없음</p>'; return; }
+  const labels = entries.map(e => e[0]);
+  const data = entries.map(e => e[1]);
+
+  charts['special-chart-track'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: '#8fa3c4', borderRadius: 4 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { color: '#9a9a9a', stepSize: 1 }, grid: { color: '#333' } },
+        x: { ticks: { color: '#e8e6df', font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderSpecialInterestChart(interestCounts) {
+  const ctx = document.getElementById('special-chart-interest');
+  if (!ctx) return;
+  destroyChart('special-chart-interest');
+  const entries = Object.entries(interestCounts).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) { ctx.parentElement.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;padding:20px;text-align:center">응답 없음</p>'; return; }
+  const labels = entries.map(e => e[0]);
+  const data = entries.map(e => e[1]);
+
+  charts['special-chart-interest'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: '#b89f6e', borderRadius: 4 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { color: '#9a9a9a', stepSize: 1 }, grid: { color: '#333' } },
+        x: { ticks: { color: '#e8e6df', font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderSpecialRiskStudents(students) {
+  const el = document.getElementById('special-risk-students');
+  if (!students || students.length === 0) {
+    el.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;padding:14px 0">위험 신호 65점 이상 학생 없음</p>';
+    return;
+  }
+  el.innerHTML = students.map(s => `
+    <div class="risk-item" style="border-left:3px solid var(--crimson)">
+      <div style="font-weight:700;color:var(--ink);font-size:14px">${s.이름}</div>
+      <div style="color:var(--ink-muted);font-size:12px;margin:4px 0">${s.학교 || '—'}</div>
+      <div style="font-size:12px">위험도 <strong style="color:var(--crimson);font-size:14px">${s.위험신호}/100</strong></div>
+      <div style="font-size:11px;color:var(--ink-muted);margin-top:6px">${s.판정 || '—'}</div>
+      ${s.학부모연락처 ? `<div style="font-size:11px;color:var(--gold);margin-top:4px">📞 ${s.학부모연락처}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderSpecialTable() {
+  const q = (document.getElementById('special-search-input').value || '').trim().toLowerCase();
+  const roleFilter = document.getElementById('special-filter-role').value;
+  let filtered = specialList;
+  if (q) {
+    filtered = filtered.filter(s =>
+      (s.이름 || '').toLowerCase().includes(q) ||
+      (s.학교 || '').toLowerCase().includes(q)
+    );
+  }
+  if (roleFilter) {
+    filtered = filtered.filter(s => s.응답자 === roleFilter);
+  }
+
+  const tbody = document.getElementById('special-tbody');
+  const empty = document.getElementById('special-empty-state');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(s => {
+    const time = s.제출시각 ? new Date(s.제출시각).toLocaleString('ko-KR', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }) : '—';
+    const role = s.응답자 === 'parent' ? '학부모' : '학생';
+    const roleColor = s.응답자 === 'parent' ? '#8fb0ff' : '#2DD4BF';
+    const riskClass = (typeof s.위험신호 === 'number' && s.위험신호 >= 65) ? 'style="color:#d4533b;font-weight:700"' : '';
+
+    return `
+      <tr style="cursor:pointer" onclick="showSpecialDetail('${(s.이름 || '').replace(/'/g, "\\'")}')">
+        <td style="font-size:11px;color:var(--ink-muted)">${time}</td>
+        <td><span style="color:${roleColor};font-weight:600;font-size:12px">${role}</span></td>
+        <td style="font-weight:700">${s.이름 || '—'}</td>
+        <td>${s.학교 || '—'}</td>
+        <td>${s.학년 || '—'}</td>
+        <td style="font-size:12px">${s.판정 || '—'}</td>
+        <td style="text-align:right">${s.자료장악 !== '' ? s.자료장악 : '—'}</td>
+        <td style="text-align:right">${s.사고적용 !== '' ? s.사고적용 : '—'}</td>
+        <td style="text-align:right">${s.조건변별 !== '' ? s.조건변별 : '—'}</td>
+        <td style="text-align:right" ${riskClass}>${s.위험신호 !== '' ? s.위험신호 : '—'}</td>
+        <td style="font-size:12px">${s.관심학교 || '—'}</td>
+        <td style="font-size:12px">${s.진로계열 || '—'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function showSpecialDetail(name) {
+  const s = specialList.find(x => x.이름 === name);
+  if (!s) return;
+
+  let analysis = null;
+  try { analysis = s.분석_JSON ? JSON.parse(s.분석_JSON) : null; } catch(e) {}
+
+  const isParent = s.응답자 === 'parent';
+  const roleLabel = isParent ? '학부모' : '학생';
+  const hasAnalysis = !!analysis;
+  const t = (analysis && analysis.typeResult) ? analysis.typeResult : {};
+  const ax = (analysis && analysis.axisScores) ? analysis.axisScores : {};
+  const c = (analysis && analysis.correction) ? analysis.correction : null;
+  const rs = analysis ? analysis.riskSignals : null;
+
+  // 분석_JSON 우선, 없으면 시트의 점수 컬럼 폴백
+  const getFromAnalysis = (k) => {
+    if (!ax[k]) return null;
+    return {
+      score: (ax[k].score !== null && ax[k].score !== undefined) ? ax[k].score : null,
+      avg: (ax[k].avg !== null && ax[k].avg !== undefined) ? ax[k].avg : null,
+    };
+  };
+
+  // 학부모/학생 축 키 분기
+  const k자료 = isParent ? 'B' : 'A';
+  const k사고 = isParent ? 'C' : 'B';
+  const k조건 = isParent ? 'D' : 'C';
+
+  // 분석_JSON 있으면 그걸 사용, 없으면 시트 컬럼 직접 사용
+  const fmt = (analysisData, sheetVal) => {
+    if (analysisData && analysisData.score !== null) {
+      const avgStr = analysisData.avg !== null ? ` <span style="font-size:11px;color:#888;">(평균 ${analysisData.avg})</span>` : '';
+      return `${analysisData.score}/100${avgStr}`;
+    }
+    if (typeof sheetVal === 'number') return `${sheetVal}/100`;
+    return '<span style="color:#bbb">—</span>';
+  };
+
+  const s자료 = fmt(getFromAnalysis(k자료), s.자료장악);
+  const s사고 = fmt(getFromAnalysis(k사고), s.사고적용);
+  const s조건 = fmt(getFromAnalysis(k조건), s.조건변별);
+
+  // 위험 신호 (학부모만)
+  let riskHtml = '';
+  if (isParent) {
+    const eData = getFromAnalysis('E');
+    const eDisplay = fmt(eData, s.위험신호);
+    const strongRisks = (rs && rs.strongRisks) ? rs.strongRisks : null;
+    const riskScore = (eData && eData.score !== null) ? eData.score : (typeof s.위험신호 === 'number' ? s.위험신호 : null);
+    const isHighRisk = riskScore !== null && riskScore >= 65;
+    riskHtml = `
+      <div style="background:${isHighRisk ? '#fff5f0' : '#f7f7f4'};border-left:3px solid ${isHighRisk ? '#d4533b' : '#999'};padding:14px 18px;margin:18px 0;">
+        <h3 style="margin:0 0 8px;color:${isHighRisk ? '#a53d2a' : '#555'};font-size:14px;">${isHighRisk ? '⚠ ' : ''}고등 내신 위험 신호</h3>
+        <p style="margin:0 0 6px;font-size:13px;color:#444;">
+          위험도: <strong style="color:${isHighRisk ? '#a53d2a' : '#333'};">${eDisplay}</strong>
+        </p>
+        ${strongRisks ? (strongRisks.length > 0 ? `
+          <p style="margin:8px 0 4px;font-size:13px;color:#666;">강한 동의 위험 문항 (${strongRisks.length}개):</p>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#555;">
+            ${strongRisks.map(r => `<li>${r.q}</li>`).join('')}
+          </ul>
+        ` : '<p style="margin:6px 0 0;font-size:12.5px;color:#666;">강한 동의 위험 항목 없음</p>') : ''}
+      </div>
+    `;
+  }
+
+  // 보정 지표 (학부모만, 분석_JSON 있을 때만)
+  let correctionHtml = '';
+  if (c && c.isParent) {
+    correctionHtml = `
+      <h3 style="margin:18px 0 10px;font-size:15px;color:#333;border-bottom:1px solid #ddd;padding-bottom:6px;">보정 지표</h3>
+      <table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr><td style="padding:4px 0;color:#666;">암기-적용 간극</td><td style="text-align:right;font-weight:600;color:#333;">${c.memApplyGap > 0 ? '+' : ''}${c.memApplyGap}</td></tr>
+        <tr><td style="padding:4px 0;color:#666;">수업자료 누락률</td><td style="text-align:right;font-weight:600;color:#333;">${c.lossRate}%</td></tr>
+        <tr><td style="padding:4px 0;color:#666;">서답형 감점 위험도</td><td style="text-align:right;font-weight:600;color:#333;">${c.seoLossRate}%</td></tr>
+        <tr><td style="padding:4px 0;color:#666;">매칭 신뢰도</td><td style="text-align:right;font-weight:600;font-size:12px;color:#333;">${c.confidence}</td></tr>
+      </table>
+    `;
+  }
+
+  // 옛 응답 알림 배너
+  const legacyBanner = !hasAnalysis ? `
+    <div style="background:#fef4e6;border:1px solid #e8d196;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#0f766e;">
+      ⓘ 옛 버전 응답이라 분석 JSON이 없습니다. 시트의 점수 컬럼만 표시합니다.
+    </div>
+  ` : '';
+
+  document.getElementById('modal-title').textContent = `${s.이름} — ${roleLabel} 결과지 (요약)`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="background:#fff;color:#222;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',sans-serif;line-height:1.55;">
+      ${legacyBanner}
+      <div style="border-bottom:2px solid #2DD4BF;padding-bottom:12px;margin-bottom:18px;">
+        <p style="margin:0;font-size:11px;letter-spacing:.12em;color:#2DD4BF;font-weight:600;">가경 국어 연구소 — 특별판 진단</p>
+        <h1 style="margin:6px 0 4px;font-size:22px;color:#222;">${s.이름 || '?'} 학생의 학교 매칭 분석</h1>
+        <p style="margin:0;font-size:12.5px;color:#888;">
+          ${s.학교 || '?'} / ${s.학년 || '?'} / ${s.응답일 || ''} / 응답자: <strong style="color:#222;">${roleLabel}</strong>${s.학부모연락처 ? ' / ' + s.학부모연락처 : ''}${s.관심학교 ? ' / 관심학교: ' + s.관심학교 : ''}${s.진로계열 ? ' / 진로: ' + s.진로계열 : ''}
+        </p>
+      </div>
+
+      <div style="background:#faf6ec;border:1px solid #e8dcb9;padding:16px 20px;margin-bottom:18px;">
+        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.1em;color:#a08a3a;">판정</p>
+        <h2 style="margin:0;font-size:20px;color:#5a4a1a;">${t.label || s.판정 || '결과'}</h2>
+      </div>
+
+      <h3 style="margin:18px 0 10px;font-size:15px;color:#333;border-bottom:1px solid #ddd;padding-bottom:6px;">3개 진단 축 점수</h3>
+      <table style="width:100%;font-size:13.5px;border-collapse:collapse;">
+        <tr>
+          <td style="padding:8px 0;color:#222;"><strong>자료 장악형</strong><span style="color:#888;font-size:12px;"> — 경기고, 숙명여고</span></td>
+          <td style="text-align:right;padding:8px 0;font-weight:700;color:#2DD4BF;">${s자료}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 0;color:#222;"><strong>사고 적용형</strong><span style="color:#888;font-size:12px;"> — 휘문고, 진선여고</span></td>
+          <td style="text-align:right;padding:8px 0;font-weight:700;color:#2DD4BF;">${s사고}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 0;color:#222;"><strong>조건 변별형</strong><span style="color:#888;font-size:12px;"> — 중대부고, 단대부고</span></td>
+          <td style="text-align:right;padding:8px 0;font-weight:700;color:#2DD4BF;">${s조건}</td>
+        </tr>
+      </table>
+
+      ${riskHtml}
+      ${correctionHtml}
+
+      <div style="margin-top:24px;padding-top:14px;border-top:1px dashed #ddd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <p style="margin:0;font-size:11px;color:#999;">— 가경 국어 연구소 — 특별판 진단</p>
+        <button onclick="openFullResultForName('${(s.이름 || '').replace(/'/g, "\\'")}')" style="padding:7px 16px;background:#1a1a1a;color:#2DD4BF;border:1px solid #2DD4BF;font-size:11.5px;cursor:pointer;letter-spacing:.05em;font-weight:600;">📄 풀 결과지 새 창에서 보기</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+// 풀 결과지 새 창 열기 (result-viewer.html 사용)
+function openFullResultForName(name) {
+  const url = `result-viewer.html?name=${encodeURIComponent(name)}`;
+  window.open(url, '_blank', 'width=900,height=1200,scrollbars=yes');
+}
+
+// 인증 후 일반 카운트는 renderAll에서 자동 갱신됨
+
+// ═══════════════════════════════════════════════════════════════
+// 거울 진단 — 학생 vs 학부모 메타인지 갭
+// ═══════════════════════════════════════════════════════════════
+
+async function loadMirrorData() {
+  const key = localStorage.getItem(STORAGE_KEY);
+  if (!key) return;
+
+  try {
+    const listResp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=mirrorList`);
+    mirrorList = await listResp.json();
+
+    const anaResp = await fetch(`${CURRENT_URL}?key=${encodeURIComponent(key)}&action=mirrorAnalysis`);
+    mirrorAnalysisData = await anaResp.json();
+
+    document.getElementById('tab-count-mirror').textContent = mirrorList.length;
+
+    renderMirrorDashboard();
+    mirrorChartsRendered = true;
+  } catch (err) {
+    console.error('거울 데이터 로드 실패:', err);
+    document.getElementById('mirror-stat-grid').innerHTML =
+      `<div class="stat-card" style="grid-column:1/-1;color:var(--crimson)">데이터 로드 실패: ${err.message}</div>`;
+  }
+}
+
+function renderMirrorDashboard() {
+  if (!mirrorAnalysisData) return;
+  const a = mirrorAnalysisData;
+
+  document.getElementById('mirror-stat-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">총 가족 수</div>
+      <div class="stat-value">${a.totalFamilies || 0}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">양쪽 완료</div>
+      <div class="stat-value" style="color:#b8c98d">${a.bothCount || 0}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">학생만 응답</div>
+      <div class="stat-value" style="color:var(--gold)">${a.studentOnlyCount || 0}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">학부모만 응답</div>
+      <div class="stat-value" style="color:#8fb0ff">${a.parentOnlyCount || 0}</div>
+    </div>
+    ${a.overallAvgGap !== null ? `
+      <div class="stat-card" style="grid-column:span 2">
+        <div class="stat-label">전체 평균 메타인지 갭 <small style="color:var(--ink-muted)">학생-학부모 응답 차이</small></div>
+        <div class="stat-value" style="color:${a.overallAvgGap >= 1 ? 'var(--crimson)' : 'var(--gold)'}">${a.overallAvgGap}<small style="font-size:13px;color:var(--ink-muted)"> / 5점 척도</small></div>
+      </div>
+    ` : ''}
+  `;
+
+  renderMirrorStatusChart(a);
+  renderMirrorGapChart(a.gapDetails || []);
+  renderMirrorTable();
+
+  document.getElementById('mirror-search-input').addEventListener('input', renderMirrorTable);
+  document.getElementById('mirror-filter-status').addEventListener('change', renderMirrorTable);
+}
+
+function renderMirrorStatusChart(a) {
+  const ctx = document.getElementById('mirror-chart-status');
+  if (!ctx) return;
+  destroyChart('mirror-chart-status');
+  const labels = ['양쪽 완료', '학생만 응답', '학부모만 응답'];
+  const data = [a.bothCount || 0, a.studentOnlyCount || 0, a.parentOnlyCount || 0];
+  const colors = ['#b8c98d', '#2DD4BF', '#8fb0ff'];
+
+  charts['mirror-chart-status'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderColor: '#1a1a1a', borderWidth: 2 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#e8e6df', font: { size: 11 } } } },
+    },
+  });
+}
+
+function renderMirrorGapChart(gapDetails) {
+  const ctx = document.getElementById('mirror-chart-gap');
+  if (!ctx) return;
+  destroyChart('mirror-chart-gap');
+  if (!gapDetails || gapDetails.length === 0) {
+    ctx.parentElement.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;padding:20px;text-align:center">양쪽 응답 완료 가족 없음</p>';
+    return;
+  }
+
+  // 갭별 분포 - 0~0.5, 0.5~1, 1~1.5, 1.5~2, 2+
+  const bins = { '0-0.5': 0, '0.5-1.0': 0, '1.0-1.5': 0, '1.5-2.0': 0, '2.0+': 0 };
+  gapDetails.forEach(g => {
+    if (g.평균갭 < 0.5) bins['0-0.5']++;
+    else if (g.평균갭 < 1.0) bins['0.5-1.0']++;
+    else if (g.평균갭 < 1.5) bins['1.0-1.5']++;
+    else if (g.평균갭 < 2.0) bins['1.5-2.0']++;
+    else bins['2.0+']++;
+  });
+
+  charts['mirror-chart-gap'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(bins),
+      datasets: [{
+        data: Object.values(bins),
+        backgroundColor: ['#b8c98d', '#2DD4BF', '#2DD4BF', '#d4533b', '#a53d2a'],
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { color: '#9a9a9a', stepSize: 1 }, grid: { color: '#333' } },
+        x: { ticks: { color: '#e8e6df', font: { size: 11 } }, title: { display: true, text: '메타인지 갭 (5점 척도)', color: '#9a9a9a', font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderMirrorTable() {
+  const q = (document.getElementById('mirror-search-input').value || '').trim().toLowerCase();
+  const statusFilter = document.getElementById('mirror-filter-status').value;
+  let filtered = mirrorList;
+  if (q) {
+    filtered = filtered.filter(f =>
+      (f.학생이름 || '').toLowerCase().includes(q) ||
+      (f.학교 || '').toLowerCase().includes(q) ||
+      String(f.가족코드 || '').includes(q)
+    );
+  }
+  if (statusFilter) {
+    filtered = filtered.filter(f => f.상태 === statusFilter);
+  }
+
+  // gapDetails에서 가족 코드별 갭 매핑
+  const gapMap = {};
+  if (mirrorAnalysisData && mirrorAnalysisData.gapDetails) {
+    mirrorAnalysisData.gapDetails.forEach(g => { gapMap[g.가족코드] = g.평균갭; });
+  }
+
+  const tbody = document.getElementById('mirror-tbody');
+  const empty = document.getElementById('mirror-empty-state');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(f => {
+    const time = f.마지막응답시각 ? new Date(f.마지막응답시각).toLocaleString('ko-KR', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }) : '—';
+
+    const statusLabel = {
+      'both': { txt: '양쪽 완료', color: '#b8c98d' },
+      'student_only': { txt: '학생만', color: '#2DD4BF' },
+      'parent_only': { txt: '학부모만', color: '#8fb0ff' },
+    }[f.상태] || { txt: '—', color: '#9a9a9a' };
+
+    const gap = gapMap[f.가족코드];
+    const gapDisplay = gap !== undefined
+      ? `<strong style="color:${gap >= 1.5 ? 'var(--crimson)' : (gap >= 1 ? 'var(--gold)' : '#b8c98d')}">${gap}</strong>`
+      : '—';
+
+    return `
+      <tr style="cursor:pointer" onclick="showMirrorDetail('${f.가족코드}')">
+        <td style="font-family:'JetBrains Mono',monospace;font-weight:700">${f.가족코드}</td>
+        <td style="font-weight:700">${f.학생이름 || '—'}</td>
+        <td>${f.학교 || '—'}</td>
+        <td>${f.학년 || '—'}</td>
+        <td><span style="color:${statusLabel.color};font-weight:600;font-size:12px">${statusLabel.txt}</span></td>
+        <td style="text-align:right">${gapDisplay}</td>
+        <td style="font-size:11px;color:var(--ink-muted)">${time}</td>
+        <td style="font-size:12px">${f.학부모연락처 || '—'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 거울 진단 — 학생 행 클릭 시 결과지 요약 모달
+// ═══════════════════════════════════════════════════════════════
+function showMirrorDetail(code) {
+  const f = mirrorList.find(x => String(x.가족코드) === String(code));
+  if (!f) return;
+
+  const status = f.상태;
+  const statusLabel = {
+    'both': { txt: '양쪽 응답 완료', color: '#b8c98d' },
+    'student_only': { txt: '학생만 응답 (학부모 미응답)', color: '#2DD4BF' },
+    'parent_only': { txt: '학부모만 응답 (학생 미응답)', color: '#8fb0ff' },
+  }[status] || { txt: '—', color: '#9a9a9a' };
+
+  // 메타인지 갭 (있으면)
+  let gap = null;
+  if (mirrorAnalysisData && mirrorAnalysisData.gapDetails) {
+    const g = mirrorAnalysisData.gapDetails.find(x => String(x.가족코드) === String(code));
+    if (g) gap = g;
+  }
+
+  // 응답 JSON 통계
+  let studentRespCount = 0, parentRespCount = 0;
+  try {
+    if (f.학생응답_JSON) studentRespCount = Object.keys(JSON.parse(f.학생응답_JSON)).filter(k=>k[0]!=='_').length;
+  } catch(e) {}
+  try {
+    if (f.학부모응답_JSON) parentRespCount = Object.keys(JSON.parse(f.학부모응답_JSON)).length;
+  } catch(e) {}
+
+  const canShowFullResult = (status === 'both');
+
+  const fullResultBtnHtml = canShowFullResult
+    ? `<button onclick="openFullMirrorResult('${code}')" style="padding:7px 16px;background:#1a1a1a;color:#2DD4BF;border:1px solid #2DD4BF;font-size:11.5px;cursor:pointer;letter-spacing:.05em;font-weight:600;">📄 풀 결과지 새 창에서 보기</button>`
+    : `<span style="font-size:11px;color:#999;font-style:italic;">양쪽 응답이 모두 들어와야 풀 결과지 발급 가능</span>`;
+
+  const gapHtml = gap ? `
+    <h3 style="margin:18px 0 10px;font-size:15px;color:#333;border-bottom:1px solid #ddd;padding-bottom:6px;">메타인지 갭</h3>
+    <table style="width:100%;font-size:13.5px;border-collapse:collapse;">
+      <tr>
+        <td style="padding:8px 0;color:#222;"><strong>평균 격차 (5점 척도)</strong></td>
+        <td style="text-align:right;padding:8px 0;font-weight:700;color:${gap.평균갭 >= 1.5 ? '#a53d2a' : (gap.평균갭 >= 1 ? '#2DD4BF' : '#5a7a3a')};">${gap.평균갭}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#666;font-size:12.5px;">비교 가능 문항 수</td>
+        <td style="text-align:right;padding:8px 0;color:#666;font-size:12.5px;">${gap.항목수}개</td>
+      </tr>
+    </table>
+    <p style="margin:10px 0 0;font-size:11.5px;color:#888;line-height:1.5;">
+      ${gap.평균갭 >= 1.5 ? '⚠ 학부모와 학생의 인식 차이가 크게 벌어진 가족입니다. 풀 결과지에서 어느 영역의 인식이 어긋났는지 자세히 확인하세요.' :
+        gap.평균갭 >= 1 ? '두 분의 인식 사이에 일부 차이가 있는 가족입니다.' :
+        '학부모와 학생의 인식이 비교적 잘 맞는 가족입니다.'}
+    </p>
+  ` : '';
+
+  document.getElementById('modal-title').textContent = `${f.학생이름 || '가족'} — 거울 진단 (요약)`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="background:#fff;color:#222;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',sans-serif;line-height:1.55;">
+      <div style="border-bottom:2px solid #2DD4BF;padding-bottom:12px;margin-bottom:18px;">
+        <p style="margin:0;font-size:11px;letter-spacing:.12em;color:#2DD4BF;font-weight:600;">가경 국어 연구소 — 거울 진단</p>
+        <h1 style="margin:6px 0 4px;font-size:22px;color:#222;">${f.학생이름 || '가족'} — 학부모/학생 인식 비교</h1>
+        <p style="margin:0;font-size:12.5px;color:#888;">
+          가족코드 <strong style="color:#222;font-family:'JetBrains Mono',monospace;">${f.가족코드}</strong>
+          ${f.학교 || '?'} / ${f.학년 || '?'} / ${f.응시일 || ''}
+          ${f.학부모연락처 ? ' / ' + f.학부모연락처 : ''}
+        </p>
+      </div>
+
+      <div style="background:#faf6ec;border:1px solid #e8dcb9;padding:16px 20px;margin-bottom:18px;">
+        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.1em;color:#a08a3a;">응답 상태</p>
+        <h2 style="margin:0;font-size:18px;color:${statusLabel.color === '#b8c98d' ? '#5a7a3a' : (statusLabel.color === '#2DD4BF' ? '#0f766e' : '#3a5a8c')};">${statusLabel.txt}</h2>
+        <p style="margin:8px 0 0;font-size:12.5px;color:#666;">
+          학생 응답: ${studentRespCount > 0 ? `${studentRespCount}문항 완료 ✓` : '아직 미응답'}
+          &nbsp;／&nbsp;
+          학부모 응답: ${parentRespCount > 0 ? `${parentRespCount}문항 완료 ✓` : '아직 미응답'}
+        </p>
+      </div>
+
+      ${gapHtml}
+
+      <div style="margin-top:24px;padding-top:14px;border-top:1px dashed #ddd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <p style="margin:0;font-size:11px;color:#999;">— 가경 국어 연구소 — 거울 진단</p>
+        ${fullResultBtnHtml}
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+// 풀 결과지 새 창 열기 (거울)
+function openFullMirrorResult(code) {
+  const url = `result-viewer.html?mirrorCode=${encodeURIComponent(code)}`;
+  window.open(url, '_blank', 'width=900,height=1200,scrollbars=yes');
+}
+</script>
+
+</body>
+</html>

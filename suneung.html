@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수능반 정밀 진단 | 김가경 국어 연구소</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 예전 색: 먹색 바탕, 청록. 상자 없이 굵은 줄과 큰 글자로만 나눈다 */
+:root{--bg:#1a1a1a;--panel:#102c2a;--ink:#f0ede4;--sub:#b0afa8;--line:#3a3a3a;--rule:#6a6a6a;--soft:#232323;--accent:#5eead4;--fill:#14b8a6;--on:#0c1f1d;--warn:#f2a48f;--serif:"Noto Serif KR",serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;font-weight:500;letter-spacing:-.015em;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 28px}
+header.top{background:var(--bg);position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+h1,h2{font-family:var(--serif);font-weight:900;letter-spacing:-.045em}h1{font-size:46px;line-height:1.2}h2{font-size:34px;line-height:1.25}
+.sub{color:var(--sub);font-size:15.5px}
+.card{border-top:2px solid var(--rule);padding:22px 0 30px}
+.btn{display:inline-block;border-radius:2px;padding:13px 26px;font-weight:700;font-size:16.5px;text-align:center}
+.btn.p{background:var(--fill);color:var(--on)}.btn.p:hover{background:var(--accent)}.btn.s{border:1px solid var(--rule)}.btn.s:hover{border-color:var(--ink)}.btn[disabled]{opacity:.5;cursor:default}
+@media(max-width:600px){.wrap{padding:0 20px}h1{font-size:36px}h2{font-size:28px}header.top .wrap{height:52px}.card{padding:18px 0 24px}}
+
+main{padding:48px 0 80px}
+.bar{height:3px;background:var(--line)}.bar i{display:block;height:3px;background:var(--fill);transition:width .3s}
+.cnt{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.hd{margin-bottom:26px}.hd small{display:block;font-size:15px;font-weight:700;color:var(--accent);margin-bottom:8px}.hd p{color:var(--sub);font-size:16px;margin-top:10px}
+.say{background:var(--panel);padding:32px 36px;margin:28px 0 36px;font-size:18px;line-height:1.85}.say b{color:var(--accent)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:16px}.f label,.lb{display:block;font-size:14.5px;font-weight:700;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;letter-spacing:inherit;color:inherit;border:1px solid var(--rule);border-radius:0;padding:12px 14px;background:var(--soft)}textarea{min-height:84px;resize:vertical;display:block}input::placeholder,textarea::placeholder{color:#8d8c86}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1px solid var(--rule);padding:12px 6px;font-weight:600}.seg button[aria-checked=true]{background:var(--fill);border-color:var(--fill);color:var(--on);font-weight:800}
+/* 타원: OMR 카드처럼 칠한다 */
+.o{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:46px;flex:none}
+.o i{font-style:normal;display:flex;align-items:center;justify-content:center;width:25px;height:38px;border:1.6px solid #8b9d9a;border-radius:50%;color:#c9d6d3;font-size:14px;font-weight:700;transition:background .12s}
+.o:hover i{border-color:var(--accent);background:#1f3a37}[aria-checked=true] .oi,.o[aria-checked=true] i{background:var(--accent)!important;border-color:var(--accent);color:transparent!important}
+.row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row b.n{color:var(--accent);font-size:15px}.row p{padding-right:18px;line-height:1.5}.row .os{display:flex}
+.hc{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--rule);padding-bottom:5px}.hc div{display:flex}.hc span{width:44px;text-align:center;font-size:12px;line-height:1.25;color:var(--sub);display:flex;align-items:flex-end;justify-content:center}
+.ends{display:none}
+.miss{background:#33231f;box-shadow:-10px 0 0 #33231f,10px 0 0 #33231f}.miss b.n,.miss>.lb,.miss .q{color:var(--warn)}
+.q{font-weight:700;font-size:16.5px;margin-bottom:8px}.q b{color:var(--accent);margin-right:7px}
+.stack{display:grid;gap:18px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.op{display:flex;align-items:center;text-align:left;padding:6px 0;gap:11px;line-height:1.45;min-height:44px}
+.op .oi{flex:none;font-style:normal;display:flex;align-items:center;justify-content:center;width:21px;height:32px;border:1.6px solid #8b9d9a;border-radius:50%;color:#c9d6d3;font-size:12.5px;font-weight:700}
+.op:hover .oi{border-color:var(--accent);background:#1f3a37}.etc{margin-top:8px}
+.ar{display:grid;grid-template-columns:104px repeat(4,1fr);align-items:center;border-top:1px solid var(--line);padding:3px 0}.ar.w{grid-template-columns:minmax(190px,1.3fr) repeat(4,1fr)}.ar.h{border-top:0;font-size:13px;color:var(--sub);text-align:center;border-bottom:1px solid var(--rule);padding-bottom:5px}.ar>span:first-child{text-align:left}.ar .o{width:100%}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.four .op{justify-content:center}
+.pr{display:grid;grid-template-columns:30px 1fr auto 1fr;align-items:center;padding:7px 0;border-top:1px solid var(--line);gap:0 8px}.pr:first-child{border-top:0}.pr b{color:var(--accent);font-size:15px}.pr p{line-height:1.45}.pr .os{display:flex}
+.gr{display:flex;flex-wrap:wrap}.gr .o{width:40px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.tg div{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:7px 0}.tg p{flex:1}.tg button{border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}.tg button[aria-checked=true]{background:var(--fill);border-color:var(--fill);color:var(--on)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.nav .btn{min-width:120px}.err{color:var(--warn);font-weight:700;font-size:15px;margin-top:12px;min-height:24px;text-align:right}
+.done{padding:46px 0}.done p{margin-top:10px}.done .btn{margin-top:22px}
+@media(max-width:700px){
+ main{padding:30px 0 50px}.say{padding:22px 22px;margin:20px 0 26px;font-size:16.5px}.f{grid-template-columns:1fr}
+ .hc{display:none}.row{grid-template-columns:28px 1fr;padding:12px 0 8px}.row p{padding-right:0}.row .os{grid-column:1/3;justify-content:center;align-items:center;margin-top:5px;gap:4px}
+ .ends{display:block;font-size:12.5px;color:var(--sub);width:48px;text-align:center;line-height:1.25}
+ .ops,.tg{grid-template-columns:1fr}.four{gap:2px}.four .op{flex-direction:column;gap:4px;font-size:14px}
+ .ar{grid-template-columns:78px repeat(4,1fr)}.ar.h{font-size:12px;line-height:1.3}
+ .ar.w{grid-template-columns:repeat(4,1fr);padding:8px 0 4px}.ar.w>span:first-child{grid-column:1/5}.ar.w.h>span:first-child{display:none}
+ .ar.w.h{display:none}.ar.w>div{align-self:start}
+ .pr{grid-template-columns:28px 1fr 1fr;padding:12px 0 6px}.pr p:last-child{text-align:right}.pr .os{grid-column:1/4;grid-row:2;justify-content:center;gap:6px}
+ .nav .btn{flex:1;min-width:0}.gr .o{width:11.1%}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./">김가경 국어 연구소</a><span class="cnt" id="cnt"></span></div><div class="bar"><i id="bar" style="width:0"></i></div></header>
+<main><div class="wrap" id="app"></div></main>
+<script>
+const D={"n":44,"freq":["거의 없다","가끔","절반쯤","자주","거의 늘"],"groups":[{"t":"수업을 들은 뒤","a":1,"q":["선생님 설명을 들을 때는 당연한 이야기 같은데, 혼자 풀 때는 그 생각이 나지 않는다.","수업 때는 다 알 것 같았는데, 혼자 설명해 보려고 하면 말이 막힌다.","배운 내용을 누군가에게 설명하다 보면 머릿속이 더 잘 정리된다.","수업이 잘 이해된 날에는 복습하지 않아도 기억날 것 같다.","필기를 꼼꼼히 해 두면 그 내용을 이미 아는 것 같은 기분이 든다."]},{"t":"지문을 읽을 때","a":6,"q":["눈은 다음 문단을 읽고 있는데 머릿속에서는 다른 생각을 하고 있다.","첫 문단이 이해되지 않으면 남은 글도 어려울 것 같아 부담스럽다.","밑줄은 많이 그었는데, 문제를 풀 때 어디를 다시 봐야 할지 모르겠다.","전에 배운 작품과 비슷한 글을 만나면 수업에서 들은 말이 떠오른다.","앞에서 본 내용이 다시 나오면, 돌아가서 확인하지 않고 기억나는 대로 연결한다.","소설에서 인물이 헷갈려도 읽다 보면 알겠지 하고 넘어간다.","시를 읽고 분위기는 알겠는데, 어느 표현 때문에 그렇게 느꼈는지 말하기 어렵다."]},{"t":"선지를 고를 때","a":13,"q":["선지의 앞부분이 맞으면 뒷부분이 조금 애매해도 맞는 선지라고 생각한다.","지문에서 본 단어가 여러 개 들어 있으면 맞는 선지처럼 느껴진다.","선지 두 개가 남으면 지문으로 돌아가지 않고 두 선지만 번갈아 읽는다.","틀린 문제보다 감으로 맞힌 문제가 더 찜찜하다.","답 같은 선지가 보이면 나머지 선지는 대충 읽는다.","걸리는 표현이 있어도 이 정도는 맞다고 해 주겠지 하고 넘어간다.","맞힌 문제인데도 다른 선지가 왜 틀렸는지 물어보면 자신이 없다.","답을 고른 까닭을 말하려고 하면 ‘다른 선지는 아닌 것 같아서’가 먼저 나온다."]},{"t":"공부하고 채점한 뒤","a":21,"q":["공부를 많이 한 날에도 오늘 새로 알게 된 것이 무엇인지 바로 말하기 어렵다.","어려운 지문 하나를 오래 붙잡고 있으면 오늘 공부를 별로 못 한 것 같아 불안하다.","틀린 문제를 따져 보는 시간보다 새 문제를 푸는 시간이 더 알차게 느껴진다.","어려운 문제는 스스로 답을 찾고 싶어서 해설을 바로 보지 않는다.","해설을 읽으면 왜 답인지는 알겠는데, 내가 왜 그 생각을 못 했는지는 모르겠다.","나보다 덜 공부한 것 같은 친구가 점수가 더 높으면 내 공부 방법이 맞는지 의심스럽다."]},{"t":"공부를 시작할 때","a":27,"q":["계획을 세울 때는 내일의 내가 오늘의 나보다 훨씬 부지런할 것 같다.","딱 하나만 보고 시작하려다가 생각보다 많은 시간이 지나 있다.","하기 싫은 날에도 한 지문만 하자고 시작하면 생각보다 더 하게 된다.","시작하기에 시간이 애매하면 다음 정각부터 하자고 생각한다.","월요일부터 계획이 틀어지면 이번 주는 망한 것 같아 다음 주부터 다시 하고 싶다.","계획한 분량의 절반만 한 날은 아예 안 한 날처럼 느껴진다."]},{"t":"수업 시간과 질문","a":33,"q":["이해했냐는 질문을 받으면 조금 더 생각해 봐야 할 것 같아도 일단 고개를 끄덕인다.","다른 친구들이 다 이해한 것 같으면 집에 가서 다시 보면 되겠지 하고 넘어간다.","질문하려고 하면 내가 무엇을 모르는지부터 설명하기 어렵다.","선생님 설명이 내 풀이와 다르면 어디서 생각이 갈라졌는지 궁금하다.","방금 설명해 주신 내용을 또 물어보기가 죄송하다.","누가 내 공부를 꼼꼼히 확인해 주면 좋겠는데, 막상 확인받을 때는 부담스럽다."]},{"t":"시험과 성적","a":39,"q":["열심히 했는데도 점수가 안 나오면 정말 내 실력이 이것뿐일까 봐 걱정된다.","시험을 망쳤을 때 공부를 별로 안 했다고 말할 수 있으면 마음이 조금 편하다.","채점하다가 예상보다 많이 틀리면 남은 문제는 채점하기 싫어진다.","점수가 잘 나온 날에도 다음에 떨어질까 봐 걱정된다.","점수가 떨어진 날에도 왜 틀렸는지 궁금해서 시험지를 다시 펴 본다.","내가 공부를 못하는 것보다, 나에게 기대한 사람들이 실망하는 것이 더 무섭다."]}],"cn":45,"pn":50,"tn":53,"an":61,"p4":["독서","현대 소설","고전 소설","시와 수필"],"scenes":[{"t":"숙제를 끝내지 못한 날","o":["조금 있다가 하려다가 시간이 지났다","해도 달라질 것 같지 않았다","제대로 할 시간이 안 될 것 같아 시작하지 않았다","다른 과목이 더 급했다","어디서부터 해야 할지 몰랐다","많이 틀릴까 봐 하기 싫었다","거의 늘 끝낸다"]},{"t":"틀린 문제를 다시 보지 않은 날","o":["다른 과목 공부가 더 급했다","다시 볼 때 무엇을 해야 할지 몰랐다","답이 기억나서 다시 풀어도 의미가 없을 것 같았다","틀린 것을 다시 확인하기 싫었다","나중에 몰아서 보려고 미루었다","다시 봐도 다음에 또 틀릴 것 같았다","꼼꼼히 볼 시간이 없어서 아예 보지 않았다","거의 늘 다시 본다"]},{"t":"모르는 것을 묻지 않은 날","o":["무엇을 모르는지 말하기 어려웠다","나중에 물어보려다가 잊었다","이런 것도 모르냐고 할까 봐 걱정됐다","숙제를 다 못 해 가서 눈치가 보였다","혼자 더 정리한 뒤에 제대로 묻고 싶었다","설명을 들어도 이해하지 못할 것 같았다","다른 일정이 급해서 그냥 갔다","거의 늘 물어본다"]},{"t":"점수가 떨어진 뒤 공부가 손에 잡히지 않은 날","o":["열심히 해도 소용없다는 생각이 들었다","더 급한 과목을 먼저 했다","며칠만 쉬려다가 길어졌다","무엇부터 고쳐야 할지 몰랐다","시험지를 다시 보기가 겁났다","계획을 처음부터 다시 세우고 시작하고 싶었다","점수와 상관없이 하던 대로 했다"]},{"t":"세워 둔 계획이 밀린 주","o":["한번 틀어지니 새 계획으로 처음부터 하고 싶었다","얼마나 밀렸는지 확인하기 싫었다","다른 과목에 시간을 먼저 썼다","내일 더 하면 된다고 생각하다가 더 밀렸다","어차피 지키지 못할 계획이라고 생각했다","밀린 것 가운데 무엇부터 할지 몰랐다","계획을 세우지 않는다","밀리면 남은 분량을 다시 나눈다"]}],"pairs":[["혼자 조용히 공부할 때 잘된다","곁에 함께 공부하는 사람이 있을 때 잘된다"],["전체 흐름을 먼저 알아야 편하다","하나씩 차근차근 쌓아야 편하다"],["할 일을 정해 놓고 그대로 한다","그날 상태를 보고 할 일을 고른다"],["답이 보이면 바로 고르고 넘어간다","답이 보여도 다른 선지까지 확인한다"],["어려운 문제는 먼저 혼자 오래 생각한다","어려운 문제는 먼저 누군가와 이야기한다"],["지문을 끝까지 읽은 뒤 모르는 곳을 본다","모르는 곳을 해결한 뒤 다음으로 간다"],["마감보다 일찍 끝내야 마음이 편하다","마감이 가까워야 힘이 난다"],["조금 틀려도 많이 푸는 쪽이 좋다","적게 풀어도 정확히 푸는 쪽이 좋다"]],"week":[["혼자 국어를 공부한 시간(수업과 인강 빼고)",["거의 없다","1~2시간","3~5시간","6시간 이상"]],["답을 가리고 다시 푼 틀린 문제",["없다","1~4개","5~9개","10개 이상"]],["모르는 것을 물어본 횟수",["없다","1번","2~3번","4번 이상"]],["배운 내용을 다시 본 날",["없다","1~2일","3~4일","5일 이상"]]],"area":["독서(비문학)","현대시","고전 시가","현대 소설","고전 소설","극과 수필","문법(언어)","화법과 작문"],"work":["지문 내용 이해","선지 판단","어휘 뜻","작품과 개념 외우기","시간 안에 풀기","틀린 문제 다시 보기","꾸준히 공부하기"]}, PUB={"key_ops":["encrypt"],"ext":true,"alg":"RSA-OAEP-256","kty":"RSA","n":"1kYYqwTizoy4Kmgfi_M28VBziEjxLKzCH7IR8yZT5V1TpXrBEX-aVltWHn2wq0VuTmn3-kfucDj_LdUOaaI6eAQ5ZSefSmX3XE8vHVxZQpCpAeV_F3qYRob-Y_K-PZFD-C6OoNMMj0Q6ZKZCi6f-ITQKol8Xy0XabnMtuePzPZ0A9fg4i7XLwDbXsTqn2Hc98og4YEs7GFwKc-k3ruMaoLfex-qTunLXHDfbZjbBar7WGD8zFby8siXfoxPE6A03heNFec4CmCJwszIJFYDk-RxIEJDxdTcuKUGrZfi09z8YnUlBSb7bvdbOwxGiolqg9r4RNl3rAo34oHa3hmrcL-d8q1ZQE0QhIfyWQA0ZAQ0NC7UVCt-TVpZQjyfDZkQ3hH1sgROdU9Mqn4_1EYZsx4ZBQ4Cafxlzc4z2TY_xcVrfD7gRzxZYFwk7AWz7QDpXON44NIDpvLiArevNm1X6hrE9VFopYPtH-KTiqEKqFhXYHsP0r7MQkoxoT8CCy36F","e":"AQAB"}, KEY='kgk_suneung1';
+const $=s=>document.querySelector(s), A=$('#app'), N=D.groups.length, LAST=N+5;
+const blank=()=>({v:'suneung1',step:0,t0:0,info:{name:'',school:'',grade:'',cls:''},p1:Array(D.n).fill(0),p2:D.scenes.map(()=>({sel:[],etc:''})),p3:{area:[-1,-1,-1,-1],hes:-1,chk:[0,0]},p4:Array(D.pairs.length).fill(0),p5:{g1:0,g2:0,week:[0,0,0,0],like:{},t1:'',t2:''}});
+let S=blank(); try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.v==='suneung1') S=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=p=>p.split('.').reduce((o,k)=>o[k],S), set=(p,v)=>{const k=p.split('.'),l=k.pop(); k.reduce((o,x)=>o[x],S)[l]=v; save()};
+/* 칸 하나: data-p에 저장할 자리, data-v에 값 */
+const o=(p,v,t,l)=>`<button type="button" class="o" role="radio" aria-checked="${get(p)===v}" aria-label="${esc(l||t)}" data-p="${p}" data-v="${v}"><i>${t}</i></button>`;
+const op=(p,v,n,t)=>`<button type="button" class="op" role="radio" aria-checked="${get(p)===v}" data-p="${p}" data-v="${v}"><span class="oi">${n}</span><span>${t}</span></button>`;
+const five=(p,L)=>[1,2,3,4,5].map(v=>o(p,v,v,L?L[v-1]:v)).join('');
+const hd=(k,t,s)=>`<div class="hd"><small>${k}</small><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div>`;
+const seg=(p,L)=>`<div class="seg" role="radiogroup">${L.map(x=>`<button type="button" role="radio" aria-checked="${get(p)===x}" data-p="${p}" data-v="${x}" data-s="1">${x}</button>`).join('')}</div>`;
+const V={
+ info:()=>`<h1>수능반 정밀 진단</h1><div class="say">여러분에게 가장 좋은 도움을 주고 싶어서 만든 문항지입니다. 강의실에 앉아 있는 여러분, 그리고 제가 들여다보는 여러분의 모습만으로는 다 알기 어렵습니다. 맞고 틀린 답은 없습니다. <b>지난 한 달 동안의 나</b>를 떠올리며 열심히, 진솔하게 답해 주세요.</div>
+ <div class="card stack"><div class="f"><div data-m="info.name"><label for="nm">이름</label><input id="nm" data-i="info.name" value="${esc(S.info.name)}" autocomplete="name"></div><div data-m="info.school"><label for="sc">학교</label><input id="sc" data-i="info.school" value="${esc(S.info.school)}" placeholder="N수생은 졸업한 학교"></div></div>
+ <div class="f"><div data-m="info.grade"><span class="lb">학년</span>${seg('info.grade',['고3','N수'])}</div><div data-m="info.cls"><span class="lb">반</span>${seg('info.cls',['금요반','토요반'])}</div></div></div>`,
+ g:i=>{const g=D.groups[i]; return hd(`1부. 공부하는 나의 모습 ${i+1} / ${N}`,g.t,'그런 때가 얼마나 있는지 하나를 골라 칠하세요.')+`<div class="card"><div class="hc"><i></i><div>${D.freq.map(x=>`<span>${x.replace('거의 ','거의<br>')}</span>`).join('')}</div></div>`+g.q.map((q,j)=>{const k=g.a+j; return `<div class="row" data-m="p1.${k-1}"><b class="n">${k}</b><p>${q}</p><div class="os" role="radiogroup"><span class="ends">거의<br>없다</span>${five('p1.'+(k-1),D.freq)}<span class="ends">거의<br>늘</span></div></div>`}).join('')+'</div>'},
+ why:()=>hd('2부','그날의 까닭','가장 최근에 그랬던 날을 떠올려, 가까운 것을 두 개까지 고르세요. 맞는 것이 없으면 직접 써 주세요.')+'<div class="stack">'+D.scenes.map((c,i)=>`<div class="card" data-m="p2.${i}"><p class="q"><b>${D.cn+i}</b>${c.t}</p><div class="ops">${c.o.map((x,j)=>`<button type="button" class="op" role="checkbox" aria-checked="${S.p2[i].sel.includes(j)}" data-w="${i}" data-v="${j}"><span class="oi">${j+1}</span><span>${x}</span></button>`).join('')}</div><input class="etc" data-i="p2.${i}.etc" value="${esc(S.p2[i].etc)}" placeholder="직접 쓰기" aria-label="직접 쓰기"></div>`).join('')+'</div>',
+ guess:()=>{const W=['없다','1개','2개','3개 이상'],C=['거의 다<br>맞는다','맞는 것이<br>더 많다','반반이다','틀리는 것이<br>더 많다']; const h=(L,w)=>`<div class="ar h ${w||''}"><span></span>${L.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  return hd('3부','나의 예상','오래 생각하지 말고, 평소 채점할 때를 떠올려 바로 칠하세요.')+`<div class="stack"><div class="card"><p class="q"><b>${D.pn}</b>한 지문에 4문제가 있으면, 보통 몇 개를 틀리나요?</p>${h(W)}${D.p4.map((x,i)=>`<div class="ar" data-m="p3.area.${i}"><span>${x}</span>${[0,1,2,3].map(v=>o('p3.area.'+i,v,v,x+' '+W[v])).join('')}</div>`).join('')}</div>
+  <div class="card" data-m="p3.hes"><p class="q"><b>${D.pn+1}</b>선지 두 개를 놓고 고민하는 문제는 한 지문에 몇 개쯤 있나요?</p><div class="four">${W.map((x,v)=>op('p3.hes',v,v,x)).join('')}</div></div>
+  <div class="card"><p class="q"><b>${D.pn+2}</b>고른 답을 채점해 보면 어떤가요?</p>${h(C,'w')}${['‘이건 확실해’ 하고 고른 답','선지 두 개를 놓고 고민하다가 고른 답'].map((x,i)=>`<div class="ar w" data-m="p3.chk.${i}"><span>${x}</span>${[1,2,3,4].map(v=>`<div style="text-align:center">${o('p3.chk.'+i,v,v,x+' '+C[v-1].replace('<br>',' '))}<span class="ends" style="width:auto">${C[v-1]}</span></div>`).join('')}</div>`).join('')}</div></div>`},
+ way:()=>hd('4부','나에게 편한 방식','왼쪽에 가까우면 1, 오른쪽에 가까우면 5를 칠하세요. 3은 반반입니다. 어느 쪽이 더 좋다는 뜻은 없습니다.')+'<div class="card">'+D.pairs.map((x,i)=>`<div class="pr" data-m="p4.${i}"><b>${D.tn+i}</b><p>${x[0]}</p><div class="os" role="radiogroup">${five('p4.'+i)}</div><p>${x[1]}</p></div>`).join('')+'</div>',
+ me:()=>{const G=p=>`<div class="gr" role="radiogroup">${[1,2,3,4,5,6,7,8,9].map(v=>o(p,v,v,v+'등급')).join('')}</div>`; const T=(L,k)=>`<p class="lb" style="margin-top:12px">${k}</p><div class="tg">${L.map(x=>`<div><p>${x}</p>${['자신 있다','힘들다'].map((y,z)=>`<button type="button" role="checkbox" aria-checked="${S.p5.like[x]===z+1}" data-l="${esc(x)}" data-v="${z+1}">${y}</button>`).join('')}</div>`).join('')}</div>`;
+  return hd('5부','나에 대해')+`<div class="stack"><div class="card"><p class="q"><b>${D.an}</b>최근 모의고사 국어 등급과 이번 목표 등급</p><div class="f"><div data-m="p5.g1"><span class="lb">최근 등급</span>${G('p5.g1')}</div><div data-m="p5.g2"><span class="lb">목표 등급</span>${G('p5.g2')}</div></div></div>
+  <div class="card"><p class="q"><b>${D.an+1}</b>지난 일주일 동안 실제로 한 만큼 칠하세요.</p><div class="stack">${D.week.map((w,i)=>`<div data-m="p5.week.${i}"><span class="lb" style="margin:0">${w[0]}</span><div class="four">${w[1].map((x,v)=>op('p5.week.'+i,v+1,v+1,x)).join('')}</div></div>`).join('')}</div></div>
+  <div class="card"><p class="q"><b>${D.an+2}</b>자신 있는 것과 힘든 것을 고르세요. 둘 다 아니면 비워 두세요.</p>${T(D.area,'국어 영역')}${T(D.work,'공부 과정')}</div>
+  <div class="card"><label class="q" for="t1" style="display:block"><b>${D.an+3}</b>선생님이 이렇게 해 주면 공부가 잘될 것 같다고 생각하는 것이 있나요?</label><textarea id="t1" data-i="p5.t1">${esc(S.p5.t1)}</textarea><label class="q" for="t2" style="display:block;margin-top:18px"><b>${D.an+4}</b>선생님이 미리 알아 두면 좋을 일이 있으면 편하게 써 주세요. 쓰지 않아도 됩니다.</label><textarea id="t2" data-i="p5.t2">${esc(S.p5.t2)}</textarea></div></div>`}
+};
+const page=i=>i===0?V.info():i<=N?V.g(i-1):[V.why,V.guess,V.way,V.me][i-N-1]();
+function draw(){const i=S.step; $('#cnt').textContent=`${i+1} / ${LAST}`; $('#bar').style.width=(i+1)/LAST*100+'%';
+ A.innerHTML=page(i)+`<div class="err" id="err" role="alert"></div><div class="nav">${i?'<button type="button" class="btn s" id="pv">이전</button>':'<a class="btn s" href="./">처음으로</a>'}<button type="button" class="btn p" id="nx">${i===LAST-1?'제출하기':'다음'}</button></div>`;}
+const bad=p=>{const v=get(p); if(p.startsWith('p2.')) return !v.sel.length&&!v.etc.trim(); if(typeof v==='string') return !v.trim(); return p.startsWith('p3.area')||p==='p3.hes'?v<0:!v};
+A.addEventListener('input',e=>{const p=e.target.dataset.i; if(p){set(p,e.target.value); const m=e.target.closest('.miss'); if(m&&!bad(m.dataset.m)) m.classList.remove('miss')}});
+A.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+ if(d.p){const v=d.s?d.v:+d.v; set(d.p,v); A.querySelectorAll(`[data-p="${d.p}"]`).forEach(x=>x.setAttribute('aria-checked',x===b))}
+ else if(d.w){const s=S.p2[+d.w],v=+d.v,none=D.scenes[+d.w].o.length-1,k=s.sel.indexOf(v); $('#err').textContent='';
+  if(k>=0) s.sel.splice(k,1); else if(v===none) s.sel=[v]; else{s.sel=s.sel.filter(x=>x!==none); if(s.sel.length>=2){$('#err').textContent='';const q=b.closest('.card').querySelector('.q'); q.dataset.t=q.dataset.t||q.innerHTML; q.innerHTML=q.dataset.t+' <small style="color:var(--warn);font-size:14px">두 개까지 고를 수 있습니다</small>'; setTimeout(()=>q.innerHTML=q.dataset.t,1800); return} s.sel.push(v)}
+  save(); A.querySelectorAll(`[data-w="${d.w}"]`).forEach(x=>x.setAttribute('aria-checked',s.sel.includes(+x.dataset.v)))}
+ else if(d.l){const L=S.p5.like; if(L[d.l]===+d.v) delete L[d.l]; else L[d.l]=+d.v; save(); A.querySelectorAll('[data-l]').forEach(x=>{if(x.dataset.l===d.l) x.setAttribute('aria-checked',L[d.l]===+x.dataset.v)})}
+ else if(b.id==='pv'){S.step--; save(); draw(); scrollTo(0,0); return}
+ else if(b.id==='nx'){next(b); return}
+ const m=b.closest('.miss'); if(m&&!bad(m.dataset.m)){m.classList.remove('miss'); if(!A.querySelector('.miss')) $('#err').textContent=''}
+});
+function next(b){const M=[...A.querySelectorAll('[data-m]')].filter(x=>{const z=bad(x.dataset.m); x.classList.toggle('miss',z); return z});
+ if(M.length){$('#err').textContent=S.step?`아직 답하지 않은 곳이 ${M.length}개 있습니다.`:'빈칸을 모두 채워 주세요.'; M[0].scrollIntoView({behavior:'smooth',block:'center'}); return}
+ if(S.step===0&&!S.t0) S.t0=Date.now();
+ if(S.step<LAST-1){S.step++; save(); draw(); scrollTo(0,0)} else send(b)}
+/* 보낼 곳은 index.html의 CONFIG 한 군데에만 적어 두고 읽어 온다 */
+const conf=async()=>{const t=await(await fetch('index.html')).text(),m=t.slice(t.indexOf('const CONFIG')),u=m.match(/sheetUrl:\s*'([^']+)'/); return {url:u[1]}};
+/* 답은 선생님의 열쇠로만 풀리는 암호로 바꾸어 보낸다 */
+const b64=u=>{let s='';new Uint8Array(u).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+async function seal(o){const c=crypto.subtle,pk=await c.importKey('jwk',PUB,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']),k=await c.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ const d=await c.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))); return {enc:'suneung1',k:b64(await c.encrypt({name:'RSA-OAEP'},pk,await c.exportKey('raw',k))),iv:b64(iv),d:b64(d)}}
+async function send(b){b.disabled=true; b.textContent='보내는 중';
+ try{const {step,t0,...R}=S; R.at=new Date().toISOString(); R.min=t0?Math.round((Date.now()-t0)/60000):null; S.id=S.id||[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join(''); R.id=S.id; save();
+  const C=await conf(); const body={action:'v2Save',version:'suneung',info:{name:'수능반 '+S.id,school:'',grade:S.info.grade,parentPhone:''},responses:await seal(R),analysis:{persona:'',score:{},stars:0}};
+  const r=await fetch(C.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=JSON.parse(await r.text()); if(!(j.ok||j.success||j.status==='ok'||j.status==='success'||j.result==='success')) throw 0;
+  localStorage.removeItem(KEY); S=blank(); $('#cnt').textContent=''; $('#bar').style.width='100%';
+  A.innerHTML='<div class="card done"><h1>잘 받았습니다</h1><p>끝까지 답해 주어 고맙습니다.<br>적어 준 답은 제가 직접 읽고 수업과 상담에 쓰겠습니다.</p><a class="btn s" href="./">처음으로</a></div>'; scrollTo(0,0)
+ }catch(e){b.disabled=false; b.textContent='다시 보내기'; $('#err').textContent='보내지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요. 답은 이 기기에 남아 있습니다.'}}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>진단축 해설 · 가경T 국어 정밀 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1513;
+  --bg-paper:#152020;
+  --bg-deep:#1a2624;
+  --bg-elevated:#182220;
+  --ink:#e9f1ee;
+  --ink-soft:#c4cfca;
+  --ink-muted:#8a938f;
+  --ink-faint:#5c6763;
+  --line:#26332f;
+  --line-soft:#1e2926;
+  --line-strong:#334039;
+  --gold:#2DD4BF;
+  --gold-deep:#14b8a6;
+  --gold-soft:#6EE7D6;
+  --olive:#7fb0a4;
+  --crimson:#e57373;
+  --serif:'Nanum Myeongjo', serif;
+  --sans:'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*{box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.8;
+  font-weight:460;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(45,212,191,0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 90%, rgba(45,212,191,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(127,176,164,0.03) 0%, transparent 60%);
+}
+.container{max-width:880px;margin:0 auto;padding:48px 24px;position:relative;z-index:1}
+
+/* ─── 헤더 ─── */
+.brand-mark{
+  font-family:var(--serif);font-weight:800;
+  letter-spacing:.04em;color:var(--gold);
+  font-size:13px;
+  display:flex;align-items:center;gap:10px;
+}
+.brand-mark::before,.brand-mark::after{content:'';flex:0 0 24px;height:1px;background:var(--gold);opacity:.5}
+.back-link{
+  font-family:var(--serif);font-weight:700;font-size:13px;
+  color:var(--ink-muted);text-decoration:none;
+  border-bottom:1px solid var(--line);padding-bottom:1px;
+  transition:all .2s;
+}
+.back-link:hover{color:var(--gold);border-color:var(--gold)}
+
+.hero{padding:48px 0 32px;border-bottom:1px solid var(--line);margin-bottom:48px}
+.hero-num{
+  font-family:var(--serif);font-weight:700;
+  font-size:13px;color:var(--gold);letter-spacing:.05em;margin-bottom:16px;
+}
+.hero h1{
+  font-family:var(--serif);font-weight:800;font-size:42px;
+  letter-spacing:-.02em;line-height:1.2;margin-bottom:14px;
+  color:var(--ink);
+  text-shadow:0 2px 24px rgba(45,212,191,0.15);
+}
+.hero-sub{font-family:var(--serif);font-size:17px;color:var(--olive);font-weight:400;margin-bottom:8px}
+.hero-meta{font-size:13px;color:var(--ink-muted);letter-spacing:.05em}
+
+.lead-block{
+  background:linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--line);
+  padding:28px 32px;
+  margin-bottom:48px;
+  position:relative;
+  box-shadow:0 4px 24px -8px rgba(0,0,0,0.5);
+}
+.lead-block::before{
+  content:'';position:absolute;top:0;left:0;width:60px;height:3px;
+  background:linear-gradient(90deg, var(--gold) 0%, var(--gold-deep) 100%);
+  box-shadow:0 0 12px rgba(45,212,191,0.5);
+}
+.lead-block p{
+  font-family:var(--serif);font-size:15px;line-height:1.95;color:var(--ink-soft);
+}
+.lead-block p+p{margin-top:14px}
+.lead-block strong{color:var(--gold-soft);font-weight:800}
+
+/* ─── TOC ─── */
+.toc{
+  display:grid;grid-template-columns:repeat(2, 1fr);
+  gap:10px;margin-bottom:60px;
+}
+@media(max-width:680px){.toc{grid-template-columns:1fr}}
+.toc-item{
+  display:flex;align-items:baseline;gap:14px;
+  padding:14px 18px;
+  background:var(--bg-paper);
+  border:1px solid var(--line-soft);
+  text-decoration:none;color:var(--ink);
+  transition:all .2s;
+}
+.toc-item:hover{
+  border-color:var(--gold);
+  background:rgba(45,212,191,0.10);
+  transform:translateX(2px);
+  box-shadow:0 4px 16px -6px rgba(45,212,191,0.25);
+}
+.toc-num{
+  font-family:var(--serif);font-weight:700;
+  font-size:18px;color:var(--gold);flex:0 0 auto;
+}
+.toc-name{font-family:var(--serif);font-weight:700;font-size:15px;flex:1;color:var(--ink-soft)}
+.toc-count{
+  font-family:var(--serif);font-weight:700;font-size:12px;
+  color:var(--ink-muted);
+}
+
+/* ─── 카테고리 섹션 ─── */
+.category{margin-bottom:64px}
+.category-header{
+  border-bottom:1px solid var(--gold);
+  padding-bottom:14px;margin-bottom:28px;
+  display:flex;align-items:baseline;gap:14px;
+}
+.category-num{
+  font-family:var(--serif);font-weight:800;
+  font-size:32px;color:var(--gold);line-height:1;
+}
+.category-title{
+  font-family:var(--serif);font-weight:800;font-size:24px;
+  letter-spacing:-.01em;color:var(--ink);
+}
+.category-sub{
+  font-family:var(--serif);font-size:13px;color:var(--olive);
+  margin-left:auto;font-weight:400;
+}
+
+/* ─── 진단축 카드 ─── */
+.axis-grid{display:grid;gap:18px}
+.axis-card{
+  background:linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--line);
+  padding:22px 26px;
+  position:relative;
+  transition:all .2s;
+  box-shadow:0 2px 12px -4px rgba(0,0,0,0.3);
+}
+.axis-card:hover{
+  border-color:var(--gold);
+  box-shadow:0 8px 28px -10px rgba(45,212,191,0.30), 0 0 0 1px rgba(45,212,191,0.1);
+  transform:translateY(-2px);
+}
+.axis-card.reverse{border-left:3px solid var(--crimson)}
+.axis-card.reverse:hover{border-color:var(--crimson);box-shadow:0 8px 28px -10px rgba(229,115,115,0.25)}
+
+.axis-head{
+  display:flex;align-items:baseline;gap:12px;margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.axis-name{
+  font-family:var(--serif);font-weight:800;font-size:17px;
+  color:var(--ink);
+}
+.axis-tag{display:none;
+  font-family:var(--serif);font-size:10px;font-weight:700;
+  letter-spacing:.03em;
+  background:rgba(45,212,191,0.15);color:var(--gold-deep);
+  padding:2px 8px;border:1px solid rgba(45,212,191,0.40);
+}
+.axis-tag.reverse{background:rgba(229,115,115,0.10);color:var(--crimson);border-color:rgba(229,115,115,0.30)}
+.axis-qids{
+  font-family:var(--serif);font-weight:700;font-size:12px;
+  color:var(--ink-muted);margin-left:auto;
+}
+
+.axis-meaning{
+  font-size:14px;line-height:1.85;color:var(--ink-soft);
+  margin-bottom:10px;
+}
+.axis-meaning strong{color:var(--gold-soft);font-weight:700;font-family:var(--serif)}
+
+.axis-prescription{
+  background:rgba(127,176,164,0.08);
+  padding:12px 16px;
+  font-size:13px;line-height:1.8;color:var(--ink-soft);
+  border-left:2px solid var(--olive);
+}
+.axis-prescription::before{
+  content:'처방';
+  display:inline-block;
+  font-family:var(--serif);font-weight:800;font-size:10px;
+  color:var(--olive);letter-spacing:.03em;
+  margin-right:8px;
+  vertical-align:1px;
+}
+
+/* ─── 푸터 ─── */
+.footer{
+  text-align:center;padding:48px 0 24px;color:var(--ink-muted);
+  font-size:12px;border-top:1px solid var(--line);margin-top:60px;
+}
+.footer-mark{font-family:var(--serif);font-weight:800;color:var(--gold);letter-spacing:.03em;margin-bottom:6px}
+
+@media(max-width:560px){
+  .container{padding:32px 18px}
+  .hero h1{font-size:32px}
+  .category-title{font-size:20px}
+  .category-num{font-size:26px}
+  .axis-head{gap:8px}
+  .axis-qids{margin-left:0;width:100%;margin-top:-4px}
+}
+
+/* 인쇄 */
+@media print{
+  *,*::before,*::after{
+    background:#fff !important;
+    color:#1a1a1a !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+  }
+  body{background:#fff;font-size:10pt}
+  body::before{display:none}
+  .container{max-width:100%;padding:20px}
+  .axis-card{break-inside:avoid;page-break-inside:avoid;border:1px solid #cfe6e0 !important}
+  .category{break-after:auto}
+  .category-header,.lead-block::before,.axis-card::before{border-color:#0f766e !important}
+  .axis-card.reverse{border-left:3px solid #a3402c !important}
+  .axis-prescription{background:#eef7f4 !important;border-left:2px solid #0f766e !important}
+  .hero-num,.toc-num,.category-num,.brand-mark,.footer-mark{color:#0f766e !important}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 헤더 -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+  <div class="brand-mark"><span>가경 국어 연구소 · 오름 국어학원</span></div>
+  <a href="index.html" class="back-link">← 진단으로 돌아가기</a>
+</div>
+
+<header class="hero">
+  <div class="hero-num">진단축 안내</div>
+  <h1>진단축 해설</h1>
+  
+  <p class="hero-meta">국어 학습 6축 진단 · 김가경 국어 연구소</p>
+</header>
+
+<div class="lead-block">
+  <p>이 진단의 모든 문항은 <strong>여섯 개의 국어 학습 축</strong> 중 하나를 측정합니다. 국어 점수만으로는 학생을 알 수 없습니다. 같은 3등급이라도 누구는 <strong>낯선 지문을 못 읽는 학생</strong>이고, 누구는 <strong>선지 판단이 약한 학생</strong>이며, 누구는 <strong>시간 운영이 무너진 학생</strong>입니다.</p>
+  <p>이 페이지는 여섯 축이 각각 <strong>무엇을 보는지, 강할 때와 약할 때 어떤 모습인지, 어떻게 끌어올리는지</strong>를 정리한 레퍼런스입니다. 리포트를 받은 뒤, 자신의 강점·약점 축이 무엇을 의미하는지 여기서 확인하시면 됩니다.</p>
+  <p><span style="color:var(--crimson);font-weight:800">붉은 카드(★)</span>는 그 축의 <strong>약점 신호</strong>입니다. 특정 응답을 고르면 위험 신호로 잡히며, 여름·상담에서 먼저 손봐야 할 지점을 알려 줍니다.</p>
+</div>
+
+<nav class="toc">
+  <a href="#ax-1" class="toc-item"><span class="toc-num">1.</span><span class="toc-name">자료 장악</span><span class="toc-count">내신</span></a>
+  <a href="#ax-2" class="toc-item"><span class="toc-num">2.</span><span class="toc-name">사고 적용</span><span class="toc-count">모의</span></a>
+  <a href="#ax-3" class="toc-item"><span class="toc-num">3.</span><span class="toc-name">조건 변별</span><span class="toc-count">상위권</span></a>
+  <a href="#ax-4" class="toc-item"><span class="toc-num">4.</span><span class="toc-name">오답 메타인지</span><span class="toc-count">재발</span></a>
+  <a href="#ax-5" class="toc-item"><span class="toc-num">5.</span><span class="toc-name">시간 운영</span><span class="toc-count">실전</span></a>
+  <a href="#ax-6" class="toc-item"><span class="toc-num">6.</span><span class="toc-name">정서 회복</span><span class="toc-count">지속</span></a>
+  <a href="#types" class="toc-item"><span class="toc-num">7.</span><span class="toc-name">학생 유형</span><span class="toc-count">종합</span></a>
+  <a href="#summer" class="toc-item"><span class="toc-num">8.</span><span class="toc-name">여름 · 관리 방식</span><span class="toc-count">여름</span></a>
+</nav>
+
+<section class="category" id="ax-1">
+  <div class="category-header"><span class="category-num">1</span><span class="category-title">자료 장악</span><span class="category-sub">내신 점수와 직결</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">학교 수업·필기·프린트·시험 범위를 <strong>스스로 빠짐없이 챙기고 정리하는 힘.</strong> 자체 범위가 넓고 암기 비중이 큰 내신에서 점수로 바로 이어진다. 이 축이 강한 학생은 단권화된 자료가 있고 "무엇부터 공부할지"를 안다.</p>
+      <p class="axis-prescription">흩어진 자료를 한 곳에 모아 단권화하고, 시험 3주 전 ‘범위표’를 학생이 직접 만들게 한다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning">자료가 흩어져 있고 <strong>"뭐부터 해야 할지" 모른다.</strong> 시험 직전 프린트를 못 찾아 헤매고, 학습 범위를 스스로 챙기지 못한다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="ax-2">
+  <div class="category-header"><span class="category-num">2</span><span class="category-title">사고 적용</span><span class="category-sub">낯선 지문·모의고사 대응력</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">낯선 지문이나 새 유형에서 <strong>배운 원리를 적용해 읽어내는 힘.</strong> 처음 보는 작품·고난도, 외부 지문이 많은 모의고사에서 강점이 된다. 배운 것과 새 문제를 연결하는 감각이다.</p>
+      <p class="axis-prescription">배운 작품과 낯선 작품의 공통점·차이를 견주게 하고, 외부 지문을 ‘아는 개념으로’ 번역하는 연습을 시킨다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning">낯선 지문 앞에서 <strong>머릿속이 굳는다.</strong> 아는 단어·표현만 찾아 읽고, 배운 것과 새 문제를 연결하지 못한다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="ax-3">
+  <div class="category-header"><span class="category-num">3</span><span class="category-title">조건 변별</span><span class="category-sub">상위권을 가르는 축</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">발문·선지·서술형 조건을 <strong>정확히 가려내는 힘.</strong> 근거의 범위, "적절하지 않은" 같은 발문, 조건 충족 여부를 놓치지 않는다. 내용을 알아도 여기서 무너지면 점수가 안 나오는, 상위권과 중위권을 가르는 축이다.</p>
+      <p class="axis-prescription">모든 정답에 ‘지문 몇 번째 줄이 근거인지’를 적게 하고, 발문의 조건에 먼저 표시하게 한다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning"><strong>"말은 맞는데 답은 아닌"</strong> 선지에 걸린다. 그럴듯함에 넘어가고, 발문의 ‘않은’을 놓치며, 서술형 조건을 자주 빠뜨린다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="ax-4">
+  <div class="category-header"><span class="category-num">4</span><span class="category-title">오답 메타인지</span><span class="category-sub">같은 실수의 재발을 막는 열쇠</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">틀린 이유를 <strong>스스로 정확히 분류하고, "왜 그 오답을 골랐는지"까지 아는 힘.</strong> 진짜 오답노트와 가짜 오답노트를 가르는 결정적 축이다. 이 축이 서면 같은 유형을 두 번 틀리지 않는다.</p>
+      <p class="axis-prescription">오답에 ‘내가 그 오답을 고른 이유’ 한 줄까지 적게 한다. 정답만 옮겨 적는 오답노트는 사실상 무의미하다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning">오답에 <strong>틀린 번호만 남는다.</strong> "알았는데 실수"로 넘기고, 같은 유형을 반복해 틀리며, 왜 그 답을 골랐는지 모른다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="ax-5">
+  <div class="category-header"><span class="category-num">5</span><span class="category-title">시간 운영</span><span class="category-sub">아는 것을 실전에서 뽑아내는 힘</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">제한 시간 안에서 <strong>우선순위를 잡고 페이스를 조절하는 힘.</strong> 아는 것을 시험장에서 실제로 뽑아내는 능력이다. 실력과 별개로 이 축이 약하면 점수가 실력보다 낮게 나온다.</p>
+      <p class="axis-prescription">실전과 같은 시간·환경 노출을 늘린다. 안 풀리면 표시하고 넘어갔다가 마지막 3분에 검토하는 운영을 훈련한다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning"><strong>뒤 문제를 거의 못 본다.</strong> 한 지문에 막혀 뒤가 통째로 무너지고, 아는 것에 비해 시험장에서 덜 나온다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="ax-6">
+  <div class="category-header"><span class="category-num">6</span><span class="category-title">정서 회복</span><span class="category-sub">모든 학습을 지속시키는 바탕</span></div>
+  <div class="axis-grid">
+    <div class="axis-card">
+      <div class="axis-head"><span class="axis-name">무엇을 보는가</span></div>
+      <p class="axis-meaning">점수가 떨어졌을 때 <strong>다시 붙드는 회복력</strong>, 그리고 시험 불안·완벽주의를 다루는 힘이다. 이 바탕이 없으면 어떤 학습 처방도 오래가지 못한다. 국어 자체를 즐기는 정서는 가장 안정적인 학습 동력이다.</p>
+      <p class="axis-prescription">실수를 감정이 아니라 데이터로 기록하게 한다. 쉬운 문제부터 워밍업해 성공 경험을 먼저 쌓고, "못한다"를 "아직 안 됐다"로 바꿔 말하게 한다.</p>
+    </div>
+    <div class="axis-card reverse">
+      <div class="axis-head"><span class="axis-name">약점 신호 ★</span></div>
+      <p class="axis-meaning">점수가 떨어지면 <strong>한동안 손이 안 간다.</strong> 시험 불안·완벽주의로 실력 발휘를 못 하고, "해도 안 된다"는 믿음이 강하다.</p>
+    </div>
+  </div>
+</section>
+<section class="category" id="types">
+  <div class="category-header"><span class="category-num">7</span><span class="category-title">학생 유형</span><span class="category-sub">여섯 축의 조합으로 나오는 종합 유형</span></div>
+  <div class="axis-grid">
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">성실 누수형</span><span class="axis-qids">공부량은 있는데 점수로 새는 아이</span></div><p class="axis-meaning">공부량은 충분한데, 맞고 틀린 이유를 정밀하게 분류하지 못해 점수로 이어지지 않는다. 자료는 챙기지만 ‘왜 틀렸는지’에서 새고 있다. → 오답 메타인지가 관건.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">감각 의존형</span><span class="axis-qids">맞힐 때도 있지만 재현성이 약한 아이</span></div><p class="axis-meaning">감각은 있으나 맞힌 것과 틀린 것을 모두 ‘이해했다’로 처리해, 같은 매력적 오답에 반복해 걸린다. → 조건 변별·메타인지 강화가 필요.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">고난도 적용형</span><span class="axis-qids">어려운 문제는 강한데 내신 디테일에서 새는 아이</span></div><p class="axis-meaning">낯선 지문·고난도에는 강하지만 학교 자료·조건 같은 내신 디테일에서 점수를 흘린다. 모의고사형 강점이 내신으로 잘 이어지지 않는다. → 자료 장악 보강.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">조건 변별형</span><span class="axis-qids">실수·감점·조건 방어가 중요한 아이</span></div><p class="axis-meaning">내용 이해는 되지만 발문·선지·서술형 조건에서 실수가 잦다. 조건 방어 훈련이 점수를 가장 빠르게 올릴 지점이다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">자료 장악형</span><span class="axis-qids">학교 자료를 빠짐없이 챙길 때 강한 아이</span></div><p class="axis-meaning">학교 자료·필기·범위를 꼼꼼히 챙기는 성실함이 강점. 범위가 넓고 암기 비중이 큰 내신에서 유리하다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">사고 적용형</span><span class="axis-qids">낯선 지문·새 문제에서 강한 아이</span></div><p class="axis-meaning">낯선 지문을 두려워하지 않고 원리를 이해해 적용한다. 외부 지문·고난도 변별이 많은 시험에서 유리하다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">균형형</span><span class="axis-qids">고른 강점을 가진 아이</span></div><p class="axis-meaning">특정 축에 치우치지 않고 고르게 안정적이다. 강점을 유지하며 약점 축을 조금씩 끌어올리면 된다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">기초 재설계형</span><span class="axis-qids">학습 처리 전반을 다시 잡아야 하는 아이</span></div><p class="axis-meaning">특정 영역의 문제라기보다 국어 학습 처리 전반을 다시 설계할 시점이다. 한 축씩 기초부터 세우는 접근이 필요하다.</p></div>
+  </div>
+</section>
+
+<section class="category" id="summer">
+  <div class="category-header"><span class="category-num">8</span><span class="category-title">여름 · 관리 방식</span><span class="category-sub">여름방학 학습 점검 진단 전용</span></div>
+  <div class="axis-grid">
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">밀착 관리형</span></div><p class="axis-meaning">분량과 마감을 촘촘히 정해 주고 강하게 끌어 줄 때 가장 잘 따라온다. 데일리 체크와 계획표가 잘 맞는다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">자율형</span></div><p class="axis-meaning">스스로 정하는 여백이 있을 때 동기가 산다. 과한 통제나 다그침은 역효과 — 목표만 합의하고 방법은 맡기는 게 유리하다.</p></div>
+    <div class="axis-card"><div class="axis-head"><span class="axis-name">혼합형</span></div><p class="axis-meaning">큰 틀은 잡아 주되 세부는 맡기는 방식이 맞는다. 관리 강도를 상황에 따라 조절한다.</p></div>
+    <div class="axis-card reverse"><div class="axis-head"><span class="axis-name">정서 신호 ★</span></div><p class="axis-meaning">완벽주의 불안·시험 취약·낮은 자기효능·저동기 신호가 감지되면 여름 동안 정서 면담을 함께 권한다. 실수를 데이터로 재프레이밍하고, 쉬운 문제부터 워밍업하는 루틴이 필요하다.</p></div>
+  </div>
+</section>
+
+<!-- 푸터 -->
+<div class="footer">
+  <div class="footer-mark">가경 국어 연구소 · 오름 국어학원</div>
+  <div>고1 정밀 진단 · 진단축 해설 v1.0 · 2026 정규반 · 가경T 설계</div>
+  <div style="margin-top:10px"><a href="index.html" style="color:var(--olive);text-decoration:none;border-bottom:1px solid var(--line)">← 진단 도구로 돌아가기</a></div>
+</div>
+
+</div>
+</body>
+</html>
