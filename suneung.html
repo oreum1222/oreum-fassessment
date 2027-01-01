@@ -127,9 +127,12 @@ const conf=async()=>{const t=await(await fetch('index.html')).text(),m=t.slice(t
 const b64=u=>{let s='';new Uint8Array(u).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
 async function seal(o){const c=crypto.subtle,pk=await c.importKey('jwk',PUB,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']),k=await c.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
  const d=await c.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))); return {enc:'suneung1',k:b64(await c.encrypt({name:'RSA-OAEP'},pk,await c.exportKey('raw',k))),iv:b64(iv),d:b64(d)}}
+/* 조교용 시트에 보일 내용. 직접 쓴 글과 64, 65번은 넣지 않고, 직접 쓴 글이 있는 문항의 번호만 넣는다. ta_sheet.py의 code()와 똑같아야 한다 */
+const ta=o=>{const c=v=>String(v).replace(/[|"\\\s]+/g,' ').trim().slice(0,40),t=new Date(Date.parse(o.at)+324e5).toISOString(),I=o.info,q=o.p3,p=o.p5,like=z=>[...D.area,...D.work].filter(k=>p.like[k]===z).join(', ');
+ return [o.id,+t.slice(5,7)+'/'+ +t.slice(8,10)+' '+t.slice(11,16),c(I.name),c(I.school),c(I.grade),c(I.cls),p.g1,p.g2,'w'+p.week.join(''),'p'+o.p1.join(''),','+o.p2.map((x,i)=>x.sel.map(j=>`${i+1}-${j},`).join('')).join(''),o.p2.map((x,i)=>x.etc.trim()?D.cn+i:0).filter(Boolean).join(', '),'e'+[...q.area,q.hes,...q.chk].join(''),'s'+o.p4.join(''),like(1),like(2)].join('|')};
 async function send(b){b.disabled=true; b.textContent='보내는 중';
  try{const {step,t0,...R}=S; R.at=new Date().toISOString(); R.min=t0?Math.round((Date.now()-t0)/60000):null; S.id=S.id||[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join(''); R.id=S.id; save();
-  const C=await conf(); const body={action:'v2Save',version:'suneung',info:{name:S.info.name.replace(/^[\s=+\-@]+/,'').trim().slice(0,30),school:'',grade:S.info.grade,parentPhone:''},responses:await seal(R),analysis:{persona:'',score:{},stars:0}};
+  const C=await conf(); const body={action:'v2Save',version:'suneung',info:{name:S.info.name.replace(/^[\s=+\-@]+/,'').trim().slice(0,30),school:'',grade:S.info.grade,parentPhone:''},responses:{...await seal(R),ta:ta(R)},analysis:{persona:'',score:{},stars:0}};
   const r=await fetch(C.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=JSON.parse(await r.text()); if(!(j.ok||j.success||j.status==='ok'||j.status==='success'||j.result==='success')) throw 0;
   localStorage.removeItem(KEY); S=blank(); $('#cnt').textContent=''; $('#bar').style.width='100%';
   A.innerHTML='<div class="card done"><h1>잘 받았습니다</h1><p>끝까지 답해 주어 고맙습니다.<br>적어 준 답은 제가 직접 읽고 수업과 상담에 쓰겠습니다.</p><a class="btn s" href="./">처음으로</a></div>'; scrollTo(0,0)
