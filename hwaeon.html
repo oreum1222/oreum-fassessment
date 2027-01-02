@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>화법과 언어 학습 진단 | 김가경 국어 연구소</title>
+<title>문법 학습 정밀 진단 | 김가경 국어 연구소</title>
 <meta name="robots" content="noindex"><meta name="theme-color" content="#1a1a1a">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +87,7 @@ const five=(p,L)=>[1,2,3,4,5].map(v=>o(p,v,v,L?L[v-1]:v)).join('');
 const hd=(k,t,s)=>`<div class="hd"><small>${k}</small><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div>`;
 const seg=(p,L)=>`<div class="seg" role="radiogroup">${L.map(x=>`<button type="button" role="radio" aria-checked="${get(p)===x}" data-p="${p}" data-v="${x}" data-s="1">${x}</button>`).join('')}</div>`;
 const V={
- info:()=>`<h1>화법과 언어 학습 진단</h1><div class="say">여러분에게 가장 좋은 도움을 주고 싶어서 만든 문항지입니다. 강의실에 앉아 있는 여러분, 그리고 제가 들여다보는 여러분의 모습만으로는 다 알기 어렵습니다. <b>지난 한 달 동안의 나</b>를 떠올리며 열심히, 진솔하게 답해 주세요.</div>
+ info:()=>`<h1>문법 학습 정밀 진단</h1><div class="say">여러분에게 가장 좋은 도움을 주고 싶어서 만든 문항지입니다. 강의실에 앉아 있는 여러분, 그리고 제가 들여다보는 여러분의 모습만으로는 다 알기 어렵습니다. <b>지난 한 달 동안의 나</b>를 떠올리며 열심히, 진솔하게 답해 주세요.</div>
  <div class="card stack"><div class="f"><div data-m="info.name"><label for="nm">이름</label><input id="nm" data-i="info.name" value="${esc(S.info.name)}" autocomplete="name"></div><div data-m="info.phone"><label for="ph">본인 휴대폰 번호</label><input id="ph" type="tel" inputmode="tel" data-i="info.phone" value="${esc(S.info.phone||'')}" autocomplete="tel" placeholder="010-0000-0000"></div><div data-m="info.school"><label for="sc">학교</label><input id="sc" data-i="info.school" value="${esc(S.info.school)}" placeholder="예: 산본고" aria-describedby="sch"><p class="hint" id="sch">N수생은 졸업한 학교, 검정고시는 ‘검정고시’라고 적습니다.</p></div></div>
  <div class="f"><div data-m="info.grade"><span class="lb">학년</span>${seg('info.grade',['고1','고2','고3','N수'])}<p class="hint">2027년 3월에 올라가는 학년을 골라 주세요.</p></div></div>`,
  g:i=>{const g=D.groups[i]; return hd(`1부. 공부하는 나의 모습 ${i+1} / ${N}`,g.t,'그런 때가 얼마나 있는지 하나를 골라 칠하세요.')+`<div class="card"><div class="hc"><i></i><div>${D.freq.map(x=>`<span>${x.replace('거의 ','거의<br>')}</span>`).join('')}</div></div>`+g.q.map((q,j)=>{const k=g.a+j; return `<div class="row" data-m="p1.${k-1}"><b class="n">${k}</b><p>${q}</p><div class="os" role="radiogroup"><span class="ends">거의<br>없다</span>${five('p1.'+(k-1),D.freq)}<span class="ends">거의<br>늘</span></div></div>`}).join('')+'</div>'},
